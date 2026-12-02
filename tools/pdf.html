@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF订书机 - 顺手工具箱</title>
 <meta name="description" content="把几个 PDF 拼成一个，顺序随便拖，不要的页随手撕掉 不用登录、不上传服务器，浏览器里直接算完">
-<link rel="stylesheet" href="/assets/style.css?v=21123db0">
+<link rel="stylesheet" href="/assets/style.css?v=eff87c3d">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 
 <script src="/assets/vendor/pdf-lib.min.js"></script>
@@ -20,18 +20,14 @@
 </header>
 <main>
   <div class="wrap">
-<div class="crumb"><a href="/index.html">首页</a> / <a href="/tools/index.html">全部工具</a> / PDF订书机</div>
-<h1>🖇 PDF订书机</h1>
-<p class="lead">把几个 PDF 拼成一个，顺序随便拖，不要的页随手撕掉</p>
-<div class="panel" style="margin:14px 0">
+<div class="bare">
+<h1 class="bare-h1">PDF订书机</h1>
 
 <div class="pdf-hero" id="pdf-hero">
-  <div class="dropzone" id="pdf-drop" role="button" tabindex="0" aria-label="选择或拖入 PDF 文件">
+  <div class="dropzone" id="pdf-drop" role="button" tabindex="0" aria-label="选择或拖入 PDF 文件，可以一次选好几个">
     <em>🖇</em>
     <b>把 PDF 拖到这里</b>
-    <p>或者点一下选文件，可以一次选好几个</p>
   </div>
-  <p class="pdf-tip">在你自己的电脑里拼好，文件不会上传</p>
 </div>
 <input type="file" id="pdf-file" accept="application/pdf,.pdf" multiple style="display:none">
 <input type="text" id="pdf-name" value="顺手工具箱-合并.pdf" style="display:none">
@@ -69,37 +65,6 @@
 </div>
 
 </div>
-<div class="doc">
-<h2>什么时候需要它</h2>
-<p>报销要把发票扫成一个 PDF、打印材料要把几个文档拼成一份、论文附录要按顺序接在正文后面——这些场景下「合并 PDF」最实用。这里的做法是把几份 PDF 当成几叠纸，拖出你要的顺序，再把不想要的页撕掉，最后一起装订。</p>
-<h2>用法</h2>
-<ol>
-<li>把 PDF 拖进中间那个框，或者点一下框挑文件，一次可以选好几个。</li>
-<li>按住文件名左边那个 ⠿ 上下拖，排好先后顺序。顺序就是装订后的顺序。</li>
-<li>点文件名右边的 ▦ 展开这一份的每页缩略图。点任意一张，右边会开一个大窗口，能看清单页内容，用 ‹ › 或者键盘 ← → 翻上一页下一页。</li>
-<li>大窗口里按空格（或者取消勾选「保留这一页」）就是撕掉这页，再按一次恢复。Esc 关掉大窗口。</li>
-<li>想把一个文件的某页挪到另一个文件里：直接把那张缩略图拖到另一份文件上，落在哪一张前面就插在哪一张前面。文件名和缩略图的位置都能拖，拖错了再拖回去就行。手机上没法拖，点开那一页的大窗口，用底下的「移到其他文件…」也行。</li>
-<li>点「装订成一个 PDF」。下载的文件默认叫「顺手工具箱-合并.pdf」，想换名字就在浏览器下载时改。</li>
-</ol>
-<h2>几个实际的坑</h2>
-<ul>
-<li><strong>加密的 PDF 打不开</strong>。有打开密码，或者设了「禁止复制/打印」权限的文件，装订会报错。用阅读器另存一份（另存通常会去掉限制），再来装订。</li>
-<li><strong>撕页是按页面整体撕的</strong>，不是裁切。想只保留某一页的左半边，那是另一个工具的事。</li>
-<li><strong>跨文件拖页会改变归属</strong>。拖过去的那一页从此算目标文件的了；原文件页全被拖走会自己消失。装订按屏幕上从上到下、从左到右的顺序出页。</li>
-<li><strong>中文文件名没问题</strong>，下载时会原样保存。</li>
-</ul>
-<h2>和「在线合并」网站的区别</h2>
-<p>那些网站要你把文件传到它的服务器，文件存在别人硬盘上多久、被谁看过，页面上的隐私政策通常说不清。合同、简历、证件扫描件不适合走那条路。这里没有服务器参与，代价是速度受你电脑性能限制——几百页的扫描件，装订那几秒浏览器会卡一下，正常。</p>
-<h2>隐私说明</h2>
-<p>PDF 的解析、预览和装订全部使用浏览器里的 <code>pdf.js</code> 与 <code>pdf-lib</code> 完成，文件不出本机。这两个库是随站点一起下载的静态文件，不会在运行时联网。</p>
-<div class="faq"><details><summary>文件会被上传吗？涉及合同、身份证扫描件能用吗？</summary><p>不会。读取、渲染预览、装订全部在浏览器内存里完成，PDF 文件一个字节都不发出去。断网也能用，你可以拔掉网线试一次。</p></details><details><summary>能装订多少个文件、多大的 PDF？</summary><p>只看你的内存。十几个几十页的文件完全没问题；几百 MB 或者上千页的文件，浏览器渲染预览会明显变慢，建议先不点「预览并撕页」，直接装订。手机浏览器内存更紧，几十 MB 以内比较稳。</p></details><details><summary>装订出来是图片还是可选中文字的 PDF？</summary><p>原样保留。工具只是把各份 PDF 的页面对象搬进一个新文档，不改动页面内容，所以文字、矢量图、书签之外的内嵌字体都还在。撕掉的页不会出现在结果里。</p></details></div>
-</div>
-<div class="card" style="margin-top:26px">
-  <b>其他工具</b>
-  <div class="grid" style="margin-top:10px">
-    <a class="tool-card" href="/tools/json.html"><b><em>🧩</em>JSON 格式化 / 校验</b><span>粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="tool-card" href="/tools/timestamp.html"><b><em>⏱</em>时间戳转换</b><span>秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="tool-card" href="/tools/base64.html"><b><em>🔐</em>Base64 / URL 编解码</b><span>中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="tool-card" href="/tools/case.html"><b><em>🔤</em>命名风格转换</b><span>camelCase / snake_case / kebab-case 一次转好</span></a><a class="tool-card" href="/tools/color.html"><b><em>🎨</em>颜色格式转换</b><span>HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="tool-card" href="/tools/csvjson.html"><b><em>📊</em>CSV ↔ JSON</b><span>Excel 复制出来的表格，直接变 JSON</span></a>
-  </div>
-</div>
   </div>
 </main>
 <footer class="site-footer">
@@ -113,6 +78,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=21123db0"></script>
+<script src="/assets/tools.js?v=eff87c3d"></script>
 </body>
 </html>
