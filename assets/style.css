@@ -278,3 +278,34 @@ body.pv-open{overflow:hidden}
   main{padding:18px 0 44px}
   .card,.panel{padding:15px 15px}
 }
+/* ---------- 图片转拼豆 ---------- */
+.pd{display:grid;grid-template-columns:292px minmax(0,1fr);gap:24px;align-items:start}
+.pd-side{position:sticky;top:76px}
+.pd-drop{padding:20px 14px;margin-bottom:6px}
+.pd-drop em{font-size:24px}
+.pd-drop b{font-size:15px}
+.pd-drop.has-img{border-style:solid;border-color:#cfe0fd;background:#f6f9ff;padding:14px}
+.pd-drop.has-img em{color:var(--ok);font-size:18px}
+.pd-drop.has-img p{display:none}
+.pd-quick{margin:8px 0 2px;gap:6px}
+.pd-quick button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pd-check{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink2);margin:14px 0 0;cursor:pointer}
+.pd-check input{margin:0}
+.pd-run{width:100%;margin-top:12px;padding:11px 16px;font-size:15px}
+.pd-canvas-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto;max-height:64vh;display:flex;justify-content:center;align-items:flex-start}
+#pd-canvas{display:block;image-rendering:pixelated;border-radius:2px}
+#pd-hover{min-height:19px;margin:8px 0 0}
+.pd-legend{margin-top:16px;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.pd-table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+.pd-table th{position:sticky;top:0;background:#f7f9fc;text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);z-index:1}
+.pd-table td{padding:6px 10px;border-bottom:1px solid #f1f3f7}
+.pd-table td i{display:inline-block;width:20px;height:20px;border-radius:5px;border:1px solid rgba(0,0,0,.16);vertical-align:-5px}
+.pd-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.pd-table .mono{font-family:var(--mono);font-size:12.5px}
+.pd-out{margin-top:10px;font-size:12.5px}
+@media(max-width:820px){
+  .pd{grid-template-columns:1fr;gap:16px}
+  .pd-side{position:static}
+  .pd-canvas-wrap{max-height:none}
+}
+/* ---------- 图片转拼豆 结束 ---------- */
