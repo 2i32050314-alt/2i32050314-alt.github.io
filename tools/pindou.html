@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>图片转拼豆图纸 - 顺手工具箱</title>
 <meta name="description" content="一张图变成带色号的拼豆图纸，按 5mm 网格 1:1 打印 不用登录、不上传服务器，浏览器里直接算完">
-<link rel="stylesheet" href="/assets/style.css?v=604a32bb">
+<link rel="stylesheet" href="/assets/style.css?v=b831486d">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 
-<script src="/assets/pindou-palettes.js?v=604a32bb"></script>
-<script src="/assets/pindou.js?v=604a32bb"></script>
+<script src="/assets/pindou-palettes.js?v=b831486d"></script>
+<script src="/assets/pindou.js?v=b831486d"></script>
 </head>
 <body data-tool="pindou">
 <header class="site-header">
@@ -83,7 +83,18 @@
     <div class="pd-legend" id="pd-legend"></div>
   </div>
 </div>
-</div></div><div class="page page--note"><div class="rail"><div class="kicker"><span>NOTES</span><i></i><span>说明</span></div><ul class="toc"><li><a href="#h1">它是干什么的</a></li><li><a href="#h2">用法</a></li><li><a href="#h3">预览怎么看</a></li><li><a href="#h4">几个实际的坑</a></li><li><a href="#h5">接下来会加什么</a></li><li><a href="#h6">为什么这页没有「一键下单买豆」</a></li><li><a href="#h7">数据来源</a></li></ul></div><div class="stage stage--doc"><div class="doc"><h2 id="h1">它是干什么的</h2>
+</div></div><button class="docfab" id="docfab" type="button" aria-controls="docdrawer" aria-expanded="false" aria-haspopup="dialog">
+  <b>使用说明</b><i>DOC</i>
+</button>
+<div class="docdrawer" id="docdrawer" role="dialog" aria-modal="true" aria-labelledby="docdrawer-title" hidden>
+  <div class="docdrawer-scrim" data-docclose></div>
+  <div class="docdrawer-panel">
+    <div class="docdrawer-head">
+      <b id="docdrawer-title">图片转拼豆图纸 使用说明</b>
+      <button class="docdrawer-close" type="button" data-docclose aria-label="关闭说明">✕</button>
+    </div>
+    <div class="docdrawer-body">
+      <ul class="toc"><li><a href="#h1">它是干什么的</a></li><li><a href="#h2">用法</a></li><li><a href="#h3">预览怎么看</a></li><li><a href="#h4">几个实际的坑</a></li><li><a href="#h5">接下来会加什么</a></li><li><a href="#h6">为什么这页没有「一键下单买豆」</a></li><li><a href="#h7">数据来源</a></li></ul><div class="doc"><h2 id="h1">它是干什么的</h2>
 <p>把一张图（照片、logo、表情包、截图都行）变成一张拼豆图纸：每一格是什么颜色、这个颜色对应哪个色号、一共要多少颗、要几块 29×29 的板。出来的 PDF 可以直接打印，铺在桌上照着摆。</p>
 <h2 id="h2">用法</h2>
 <ol>
@@ -124,7 +135,10 @@
 <p>因为它不做电商，也不收任何人的钱。这里是算出你需要什么，买不买、在哪买，你自己定。</p>
 <h2 id="h7">数据来源</h2>
 <p>色板数据来自 MakeBead 的 craft-color-codes 项目（CC BY 4.0），Perler / Hama / Artkal / Nabbi 的数值参考 maxcleme/beadcolors（MIT）。按许可要求，这里保留署名：</p>
-<p>Color data: craft-color-codes by MakeBead (https://makebead.com), CC BY 4.0</p></div><div class="faq"><details><summary>图片会被上传吗？</summary><p>不会。读图、抠背景、配到色板、画图纸、出 PDF 全在浏览器里完成，图片一个字节都不会发出去。断网也能用，拔了网线试一次就知道。</p></details><details><summary>出来的颜色和我手上那盒豆对得上吗？</summary><p>看色板选得对不对。默认是 MARD 221 色，也是国内卖得最多的一套；如果你买的是 291 色，就在下拉里切成 291，或者直接用「24 / 48 / 72 色套装」，它只会在那盒豆的颜色里挑，不会给你一个买不到的颜色。别的牌子（Artkal、Perler、Hama、Nabbi）也有对应色板，但不同牌子的同色号并不完全等价。</p></details><details><summary>打印出来尺寸对得上吗？</summary><p>PDF 是按 5 mm 网格 1:1 排的，A4 竖版一行最多 38 格。打印时务必选「实际大小 / 100%」，不要选「适合页面」——缩放一下，豆子就摆不齐了。每页底下有一条 50 mm 校准条，打印完先用尺子量它，量出来是 50 mm 再开始摆。</p></details></div><div class="sech"><span>其他工具 / TOOLS</span><i></i><span>6</span></div><div class="cells cells--2"><a class="cell" href="/tools/json.html"><span class="n" aria-hidden="true">01</span><b>JSON 格式化 / 校验</b><span class="d">粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="cell" href="/tools/timestamp.html"><span class="n" aria-hidden="true">02</span><b>时间戳转换</b><span class="d">秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="cell" href="/tools/base64.html"><span class="n" aria-hidden="true">03</span><b>Base64 / URL 编解码</b><span class="d">中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="cell" href="/tools/case.html"><span class="n" aria-hidden="true">04</span><b>命名风格转换</b><span class="d">camelCase / snake_case / kebab-case 一次转好</span></a><a class="cell" href="/tools/color.html"><span class="n" aria-hidden="true">05</span><b>颜色格式转换</b><span class="d">HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="cell" href="/tools/csvjson.html"><span class="n" aria-hidden="true">06</span><b>CSV ↔ JSON</b><span class="d">Excel 复制出来的表格，直接变 JSON</span></a></div></div></div>
+<p>Color data: craft-color-codes by MakeBead (https://makebead.com), CC BY 4.0</p></div><div class="faq"><details><summary>图片会被上传吗？</summary><p>不会。读图、抠背景、配到色板、画图纸、出 PDF 全在浏览器里完成，图片一个字节都不会发出去。断网也能用，拔了网线试一次就知道。</p></details><details><summary>出来的颜色和我手上那盒豆对得上吗？</summary><p>看色板选得对不对。默认是 MARD 221 色，也是国内卖得最多的一套；如果你买的是 291 色，就在下拉里切成 291，或者直接用「24 / 48 / 72 色套装」，它只会在那盒豆的颜色里挑，不会给你一个买不到的颜色。别的牌子（Artkal、Perler、Hama、Nabbi）也有对应色板，但不同牌子的同色号并不完全等价。</p></details><details><summary>打印出来尺寸对得上吗？</summary><p>PDF 是按 5 mm 网格 1:1 排的，A4 竖版一行最多 38 格。打印时务必选「实际大小 / 100%」，不要选「适合页面」——缩放一下，豆子就摆不齐了。每页底下有一条 50 mm 校准条，打印完先用尺子量它，量出来是 50 mm 再开始摆。</p></details></div><div class="cells cells--2"><a class="cell" href="/tools/json.html"><span class="n" aria-hidden="true">01</span><b>JSON 格式化 / 校验</b><span class="d">粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="cell" href="/tools/timestamp.html"><span class="n" aria-hidden="true">02</span><b>时间戳转换</b><span class="d">秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="cell" href="/tools/base64.html"><span class="n" aria-hidden="true">03</span><b>Base64 / URL 编解码</b><span class="d">中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="cell" href="/tools/case.html"><span class="n" aria-hidden="true">04</span><b>命名风格转换</b><span class="d">camelCase / snake_case / kebab-case 一次转好</span></a><a class="cell" href="/tools/color.html"><span class="n" aria-hidden="true">05</span><b>颜色格式转换</b><span class="d">HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="cell" href="/tools/csvjson.html"><span class="n" aria-hidden="true">06</span><b>CSV ↔ JSON</b><span class="d">Excel 复制出来的表格，直接变 JSON</span></a></div>
+    </div>
+  </div>
+</div>
   </div>
 </main>
 <footer class="site-footer">
@@ -139,6 +153,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=604a32bb"></script>
+<script src="/assets/tools.js?v=b831486d"></script>
 </body>
 </html>

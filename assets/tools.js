@@ -1406,6 +1406,43 @@
     if (slug && TOOLS[slug]) { try { TOOLS[slug](); } catch (e) { console.error(e); } }
     var y = document.getElementById("year");
     if (y) y.textContent = new Date().getFullYear();
+    (function () {
+      var fab = document.getElementById("docfab");
+      var drawer = document.getElementById("docdrawer");
+      if (!fab || !drawer) return;
+      var closeBtn = drawer.querySelector(".docdrawer-close");
+      var body = drawer.querySelector(".docdrawer-body");
+      var lastFocus = null;
+      function open() {
+        lastFocus = document.activeElement;
+        drawer.hidden = false;
+        fab.setAttribute("aria-expanded", "true");
+        document.body.classList.add("doc-open");
+        if (body) body.scrollTop = 0;
+        if (closeBtn) closeBtn.focus();
+      }
+      function close() {
+        drawer.hidden = true;
+        fab.setAttribute("aria-expanded", "false");
+        document.body.classList.remove("doc-open");
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+      on(fab, "click", open);
+      Array.prototype.forEach.call(drawer.querySelectorAll("[data-docclose]"), function (b) { on(b, "click", close); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !drawer.hidden) { e.preventDefault(); close(); }
+      });
+      // 抽屉内锚点跳转时，把正文滚到顶部再定位
+      Array.prototype.forEach.call(drawer.querySelectorAll("a[href^='#']"), function (a) {
+        on(a, "click", function (e) {
+          var id = a.getAttribute("href").slice(1);
+          var t = drawer.querySelector("#" + id);
+          if (!t) return;
+          e.preventDefault();
+          t.scrollIntoView({ block: "start" });
+        });
+      });
+    })();
     copyBtn(document.getElementById("ts-nowcopy"), function () {
       var el = document.getElementById("ts-now");
       return el ? el.textContent.split(" / ")[0] : "";
