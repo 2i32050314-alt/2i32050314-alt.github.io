@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF订书机 - 顺手工具箱</title>
 <meta name="description" content="把几个 PDF 拼成一个，顺序随便拖，不要的页随手撕掉 不用登录、不上传服务器，浏览器里直接算完">
-<link rel="stylesheet" href="/assets/style.css?v=e6ce22c5">
+<link rel="stylesheet" href="/assets/style.css?v=5e755f74">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 
 <script src="/assets/vendor/pdf-lib.min.js"></script>
@@ -25,24 +25,27 @@
 <p class="lead">把几个 PDF 拼成一个，顺序随便拖，不要的页随手撕掉</p>
 <div class="panel" style="margin:14px 0">
 
-<div class="dropzone" id="pdf-drop">
-  <em>🖇</em>
-  <b>把 PDF 拖进来</b>
-  <p>或者 <button type="button" class="ghost sm" id="pdf-pick">选择文件</button>　可以一次选好几个，拖一拖就能排顺序</p>
+<div class="pdf-hero" id="pdf-hero">
+  <div class="dropzone" id="pdf-drop" role="button" tabindex="0" aria-label="选择或拖入 PDF 文件">
+    <em>🖇</em>
+    <b>把 PDF 拖到这里</b>
+    <p>或者点一下选文件，可以一次选好几个</p>
+  </div>
+  <p class="pdf-tip">在你自己的电脑里拼好，文件不会上传</p>
 </div>
 <input type="file" id="pdf-file" accept="application/pdf,.pdf" multiple style="display:none">
-<div class="pdf-bar">
-  <span class="pdf-sum" id="pdf-sum">还没有文件</span>
-  <button class="ghost sm" id="pdf-clear" style="margin-left:auto">全部清空</button>
+<input type="text" id="pdf-name" value="顺手工具箱-合并.pdf" style="display:none">
+<span id="pdf-sum" style="display:none"></span>
+<div class="pdf-work" id="pdf-work" style="display:none">
+  <div id="pdf-list"></div>
+  <div class="pdf-go">
+    <button id="pdf-merge">装订成一个 PDF</button>
+    <button class="ghost sm" id="pdf-clear">清空</button>
+    <a id="pdf-dl" class="ghost" style="display:none">下载结果</a>
+  </div>
+  <p class="hint" id="pdf-msg"></p>
+  <pre class="out" id="pdf-out" style="display:none"></pre>
 </div>
-<div id="pdf-list"></div>
-<div class="row">
-  <div class="grow"><label class="f">装订后的文件名</label><input type="text" id="pdf-name" value="订书机-合并.pdf"></div>
-  <button id="pdf-merge" style="align-self:flex-end">装订成一个 PDF</button>
-  <a id="pdf-dl" class="ghost" style="display:none;align-self:flex-end;padding:9px 16px;border-radius:9px;border:1px solid #1a6ef5;background:#1a6ef5;color:#fff;font-size:14px">下载结果</a>
-</div>
-<pre class="out" id="pdf-out" style="display:none"></pre>
-<p class="hint" id="pdf-msg">全部在浏览器里完成，PDF 不会上传到任何服务器。</p>
 
 </div>
 <div class="doc">
@@ -50,10 +53,10 @@
 <p>报销要把发票扫成一个 PDF、打印材料要把几个文档拼成一份、论文附录要按顺序接在正文后面——这些场景下「合并 PDF」最实用。这里的做法是把几份 PDF 当成几叠纸，拖出你要的顺序，再把不想要的页撕掉，最后一起装订。</p>
 <h2>用法</h2>
 <ol>
-<li>把 PDF 拖进上面的虚线框，或者点「选择文件」，一次可以选好几个。</li>
+<li>把 PDF 拖进中间那个框，或者点一下框挑文件，一次可以选好几个。</li>
 <li>按住文件名左边那个 ⠿ 上下拖，排好先后顺序。顺序就是装订后的顺序。</li>
-<li>点「预览并撕页」能看到每一页的缩略图，点一下某页就是撕掉，再点一下是恢复。</li>
-<li>填个文件名，点「装订成一个 PDF」。</li>
+<li>点文件名右边的 ▦ 能看到每一页的缩略图，点一下某页就是撕掉，再点一下是恢复。</li>
+<li>点「装订成一个 PDF」。下载的文件默认叫「顺手工具箱-合并.pdf」，想换名字就在浏览器下载时改。</li>
 </ol>
 <h2>几个实际的坑</h2>
 <ul>
@@ -87,6 +90,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=e6ce22c5"></script>
+<script src="/assets/tools.js?v=5e755f74"></script>
 </body>
 </html>
