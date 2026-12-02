@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PDF订书机 - 顺手工具箱</title>
 <meta name="description" content="把几个 PDF 拼成一个，顺序随便拖，不要的页随手撕掉 不用登录、不上传服务器，浏览器里直接算完">
-<link rel="stylesheet" href="/assets/style.css?v=79c45479">
+<link rel="stylesheet" href="/assets/style.css?v=570e9417">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 
 <script src="/assets/vendor/pdf-lib.min.js"></script>
@@ -21,26 +21,41 @@
 <main>
   <div class="wrap">
 <div class="bare">
-<h1 class="bare-h1">PDF订书机</h1>
 
-<div class="pdf-hero" id="pdf-hero">
-  <div class="dropzone" id="pdf-drop" role="button" tabindex="0" aria-label="选择或拖入 PDF 文件，可以一次选好几个">
-    <em>🖇</em>
-    <b>把 PDF 拖到这里</b>
+<div class="gz-pdf">
+  <div class="gz-rule"></div>
+  <div class="gz-rail">
+    <div class="gz-kicker"><span>PDF TOOL</span><i></i><span>本地处理</span></div>
+    <h1 class="gz-title"><b>PDF</b><em>订书机</em></h1>
+    <p class="gz-lead">把几个 PDF 拼成一个，顺序随便拖，不要的页随手撕掉。</p>
+    <div class="gz-num" aria-hidden="true">07</div>
+    <dl class="gz-specs">
+      <div><dt>处理</dt><dd>本机浏览器</dd></div>
+      <div><dt>上传</dt><dd>无</dd></div>
+      <div><dt>文件</dt><dd>可一次多选</dd></div>
+    </dl>
   </div>
-</div>
-<input type="file" id="pdf-file" accept="application/pdf,.pdf" multiple style="display:none">
-<input type="text" id="pdf-name" value="顺手工具箱-合并.pdf" style="display:none">
-<span id="pdf-sum" style="display:none"></span>
-<div class="pdf-work" id="pdf-work" style="display:none">
-  <div class="pdf-files" id="pdf-list"></div>
-  <div class="pdf-go">
-    <button id="pdf-merge">装订成一个 PDF</button>
-    <button class="ghost" id="pdf-clear">清空</button>
-    <a id="pdf-dl" class="ghost" style="display:none">下载结果</a>
+  <div class="gz-stage">
+    <div class="pdf-hero" id="pdf-hero">
+      <div class="dropzone" id="pdf-drop" role="button" tabindex="0" aria-label="选择或拖入 PDF 文件，可以一次选好几个">
+        <em>PDF</em>
+        <b>把 PDF 拖到这里</b>
+      </div>
+    </div>
+    <input type="file" id="pdf-file" accept="application/pdf,.pdf" multiple style="display:none">
+    <input type="text" id="pdf-name" value="顺手工具箱-合并.pdf" style="display:none">
+    <span id="pdf-sum" style="display:none"></span>
+    <div class="pdf-work" id="pdf-work" style="display:none">
+      <div class="pdf-files" id="pdf-list"></div>
+      <div class="pdf-go">
+        <button id="pdf-merge">装订成一个 PDF</button>
+        <button class="ghost" id="pdf-clear">清空</button>
+        <a id="pdf-dl" class="ghost" style="display:none">下载结果</a>
+      </div>
+      <p class="hint" id="pdf-msg"></p>
+      <pre class="out" id="pdf-out" style="display:none"></pre>
+    </div>
   </div>
-  <p class="hint" id="pdf-msg"></p>
-  <pre class="out" id="pdf-out" style="display:none"></pre>
 </div>
 <div class="pdf-preview" id="pdf-preview" aria-hidden="true">
   <div class="pdf-pv-scrim" id="pdf-pv-scrim"></div>
@@ -80,6 +95,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=79c45479"></script>
+<script src="/assets/tools.js?v=570e9417"></script>
 </body>
 </html>
