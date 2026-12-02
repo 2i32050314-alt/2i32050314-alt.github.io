@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>合并 PDF 这件小事，为什么那么多网站要你先上传 - 顺手工具箱</title>
 <meta name="description" content="发票、合同、证件扫描件——合并 PDF 为什么值得在本地做，以及加密文件为什么装订失败。">
-<link rel="stylesheet" href="/assets/style.css?v=f5d607a0">
+<link rel="stylesheet" href="/assets/style.css?v=604a32bb">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -17,36 +17,28 @@
 </header>
 <main>
   <div class="wrap">
-<div class="crumb"><a href="/index.html">首页</a> / <a href="/articles/index.html">使用笔记</a></div>
-<h1>合并 PDF 这件小事，为什么那么多网站要你先上传</h1>
-<p class="hint" style="margin-top:0">2026-12-02　·　Demo_Li</p>
-<div class="doc">
-<p>「在线合并 PDF」搜出来的前几个站，流程都差不多：上传、排队、下载。文件在你的硬盘和它的服务器之间来回一趟，换来一次很简单的操作。</p>
+<div class="page page--note"><div class="rule"></div><div class="rail"><div class="kicker"><span>NOTE</span><i></i><span>使用笔记</span></div><dl class="specs"><div><dt>日期</dt><dd>2026-12-02</dd></div><div><dt>作者</dt><dd>Demo_Li</dd></div><div><dt>阅读</dt><dd>2 分钟</dd></div></dl><ul class="toc"><li><a href="#h1">上传这件事的代价</a></li><li><a href="#h2">值得知道的技术细节</a></li><li><a href="#h3">什么时候别用浏览器做</a></li><li><a href="#h4">相关工具</a></li></ul></div><div class="stage stage--doc"><h1 class="art-title">合并 PDF 这件小事，为什么那么多网站要你先上传</h1><div class="doc" style="margin-top:24px"><p>「在线合并 PDF」搜出来的前几个站，流程都差不多：上传、排队、下载。文件在你的硬盘和它的服务器之间来回一趟，换来一次很简单的操作。</p>
 <p>这件事本身并不复杂。PDF 的页面是独立的对象，把几份文档的页面对象按顺序搬进一个新文档，就是合并。麻烦的地方在渲染——要让人看见每一页长什么样，就得把页面实际画出来。浏览器刚好两件事都能做。</p>
-<h2>上传这件事的代价</h2>
+<h2 id="h1">上传这件事的代价</h2>
 <p>一份报销单里可能有身份证、银行卡、病历。你把它传上去的那一刻，文件就离开了你的控制范围：它在别人的服务器上留多久、备份到哪、有没有人训练模型时顺手读一遍，你没法验证。很多站点的隐私政策写得很笼统，说「采取合理措施保护」，这是法律语言，不是技术承诺。</p>
 <p>本地处理不能保证绝对安全（你的电脑也可能被入侵），但至少风险边界在你手里。</p>
-<h2>值得知道的技术细节</h2>
+<h2 id="h2">值得知道的技术细节</h2>
 <ul>
 <li><strong>页面不是复制粘贴</strong>：合并时搬的是页面对象，不是像素。所以结果里的文字仍然可以选中、搜索，字体也还在。</li>
 <li><strong>加密的 PDF 会失败</strong>：设了打开密码，或者加了「禁止复制」权限位的文件，解析库读不出来。这不是 bug，是设计——那些位就是用来阻止程序读取的。通常用阅读器「另存为」一次就能去掉。</li>
 <li><strong>书签和表单会丢</strong>：合并后的文档是一个新的文件，书签树和表单域不会自动迁移。需要保留的话，用 Acrobat 这类完整工具。</li>
 <li><strong>体积基本等于各份之和</strong>：页面对象搬过去，内嵌字体和图片也跟着复制一份，所以不要指望合并能压缩。</li>
 </ul>
-<h2>什么时候别用浏览器做</h2>
+<h2 id="h3">什么时候别用浏览器做</h2>
 <p>几百页的扫描件、单份超过 200 MB、或者要精修页眉页脚页码——这些场景用桌面软件（Acrobat、PDF Arranger、甚至 macOS 预览）更省力。浏览器工具的定位是「顺手」，不是「万能」。</p>
-<h2>相关工具</h2>
-<p>站内的 <a href="/tools/pdf.html">PDF订书机</a> 就是按上面这套思路做的：全本地、可预览、可撕页、可拖顺序。</p>
-</div>
-<div class="card" style="margin-top:28px">
-  <b>这页提到的工具</b>
-  <p class="hint" style="margin:6px 0 0"><a href="/tools/index.html">打开全部工具 →</a></p>
-</div>
+<h2 id="h4">相关工具</h2>
+<p>站内的 <a href="/tools/pdf.html">PDF订书机</a> 就是按上面这套思路做的：全本地、可预览、可撕页、可拖顺序。</p></div><div class="sech"><span>接着读 / MORE</span><i></i><span>3</span></div><ul class="rows"><li><a href="/articles/base64-misconceptions.html"><time>2026-11-08</time><span><b>Base64 的三个误解：它不是加密，还会让体积变大</b><span class="d">中文乱码、体积膨胀、URL 里要不要换字符表，三个常见问题的机制解释。</span></span></a></li><li><a href="/articles/chinese-word-count.html"><time>2026-11-08</time><span><b>中文「字数」到底怎么算</b><span class="d">Word、公众号、微博、论文各有一套口径。投出去之前先确认对方按哪个算。</span></span></a></li><li><a href="/articles/color-contrast.html"><time>2026-11-08</time><span><b>为什么你的灰色小字看不见</b><span class="d">对比度不是审美问题，是可读性的硬指标。WCAG 的 4.5:1 从哪来、怎么算、什么时候可以放宽。</span></span></a></li></ul></div></div>
   </div>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div>© <span id="year">2026</span> 顺手工具箱　·　不用登录、不上传服务器，浏览器里直接算完</div>
+    <div class="fname">顺手<i>工具箱</i></div>
+    <div>© <span id="year">2026</span>　不用登录、不上传服务器，浏览器里直接算完</div>
     <nav>
       <a href="/about.html">关于</a>
       <a href="/contact.html">联系</a>
@@ -55,6 +47,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=f5d607a0"></script>
+<script src="/assets/tools.js?v=604a32bb"></script>
 </body>
 </html>

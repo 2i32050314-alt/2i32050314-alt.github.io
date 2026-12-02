@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>正则表达式测试 - 顺手工具箱</title>
 <meta name="description" content="边写边看匹配位置和分组，不必来回改代码 不用登录、不上传服务器，浏览器里直接算完">
-<link rel="stylesheet" href="/assets/style.css?v=f5d607a0">
+<link rel="stylesheet" href="/assets/style.css?v=604a32bb">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 </head>
 <body data-tool="regex">
@@ -17,11 +17,7 @@
 </header>
 <main>
   <div class="wrap">
-<div class="crumb"><a href="/index.html">首页</a> / <a href="/tools/index.html">全部工具</a> / 正则表达式测试</div>
-<h1>🔍 正则表达式测试</h1>
-<p class="lead">边写边看匹配位置和分组，不必来回改代码</p>
-<div class="panel" style="margin:14px 0">
-
+<div class="page"><div class="rule"></div><div class="rail"><div class="kicker"><span>REGEX TOOL</span><i></i><span>开发</span></div><h1 class="ptitle"><b>正则</b><em>测试</em></h1><p class="rlead">边写边看匹配位置和分组，不必来回改代码</p><div class="bignum" aria-hidden="true">07</div><dl class="specs"><div><dt>处理</dt><dd>本机浏览器</dd></div><div><dt>上传</dt><dd>无</dd></div><div><dt>引擎</dt><dd>浏览器原生</dd></div></dl></div><div class="stage">
 <div class="row">
   <div style="flex:1 1 300px"><label class="f">正则（不带斜杠）</label><input type="text" id="re-pattern" placeholder="\d{4}-\d{2}-\d{2}"></div>
   <div style="width:120px"><label class="f">标志</label><input type="text" id="re-flags" value="g"></div>
@@ -40,39 +36,29 @@
 </div>
 <pre class="out" id="re-out"></pre>
 <p class="hint" id="re-msg"></p>
-
-</div>
-<div class="doc">
-<h2>正则调试最烦的两件事</h2>
+</div></div><div class="page page--note"><div class="rail"><div class="kicker"><span>NOTES</span><i></i><span>说明</span></div><ul class="toc"><li><a href="#h1">正则调试最烦的两件事</a></li><li><a href="#h2">分组怎么看</a></li><li><a href="#h3">常用速查</a></li><li><a href="#h4">一个提醒</a></li></ul></div><div class="stage stage--doc"><div class="doc"><h2 id="h1">正则调试最烦的两件事</h2>
 <p>一是<strong>贪婪 vs 懒惰</strong>：<code>.*</code> 会一路吃到行尾，<code>.*?</code> 才会在第一个匹配处停下。二是<strong>全局匹配下的 lastIndex</strong>：带 <code>g</code> 标志的正则在 <code>exec</code> 时是有状态的，循环里忘了处理空匹配会死循环。这个工具在循环时会自动跳过空匹配，避免页面卡死。</p>
-<h2>分组怎么看</h2>
+<h2 id="h2">分组怎么看</h2>
 <ul>
 <li><code>( )</code> 是捕获组，结果里按 <code>$1</code>、<code>$2</code> 顺序给出。</li>
 <li><code>(?: )</code> 是非捕获组，只分组不占编号。</li>
 <li><code>(?&lt;name&gt; )</code> 是命名组，结果里直接显示名字，比数括号可靠得多。</li>
 </ul>
-<h2>常用速查</h2>
+<h2 id="h3">常用速查</h2>
 <ul>
 <li><code>\d</code> 数字，<code>\w</code> 字母数字下划线，<code>\s</code> 空白。</li>
 <li><code>^</code> <code>$</code> 行首行尾（配合 <code>m</code> 标志才是每行开头结尾）。</li>
 <li><code>[^abc]</code> 排除；<code>a{2,4}</code> 重复 2 到 4 次。</li>
 <li>中文范围 <code>[\u4e00-\u9fa5]</code>；全角标点 <code>[\u3000-\u303f]</code>。</li>
 </ul>
-<h2>一个提醒</h2>
-<p>不要用正则解析 HTML 或 JSON——嵌套结构超出正则的表达能力，容易出现「测着好好的，换个页面就崩」。这类场景请用真正的解析器。</p>
-<div class="faq"><details><summary>为什么同一个正则，有的语言能跑有的报错？</summary><p>各语言实现（PCRE、RE2、JS）对后行断言、命名组语法、Unicode 属性支持不同。JS 不支持变长后行断言。</p></details><details><summary>g 标志加了之后结果变少了？</summary><p>global 匹配会从上次结束位置继续，如果手动多次调用 exec 又不重置 lastIndex，就会跳过前面。</p></details><details><summary>怎么匹配换行？</summary><p>JS 里用 `[\s\S]` 或加 `s` 标志让 `.` 匹配换行。</p></details></div>
-</div>
-<div class="card" style="margin-top:26px">
-  <b>其他工具</b>
-  <div class="grid" style="margin-top:10px">
-    <a class="tool-card" href="/tools/json.html"><b><em>🧩</em>JSON 格式化 / 校验</b><span>粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="tool-card" href="/tools/timestamp.html"><b><em>⏱</em>时间戳转换</b><span>秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="tool-card" href="/tools/base64.html"><b><em>🔐</em>Base64 / URL 编解码</b><span>中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="tool-card" href="/tools/case.html"><b><em>🔤</em>命名风格转换</b><span>camelCase / snake_case / kebab-case 一次转好</span></a><a class="tool-card" href="/tools/color.html"><b><em>🎨</em>颜色格式转换</b><span>HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="tool-card" href="/tools/csvjson.html"><b><em>📊</em>CSV ↔ JSON</b><span>Excel 复制出来的表格，直接变 JSON</span></a>
-  </div>
-</div>
+<h2 id="h4">一个提醒</h2>
+<p>不要用正则解析 HTML 或 JSON——嵌套结构超出正则的表达能力，容易出现「测着好好的，换个页面就崩」。这类场景请用真正的解析器。</p></div><div class="faq"><details><summary>为什么同一个正则，有的语言能跑有的报错？</summary><p>各语言实现（PCRE、RE2、JS）对后行断言、命名组语法、Unicode 属性支持不同。JS 不支持变长后行断言。</p></details><details><summary>g 标志加了之后结果变少了？</summary><p>global 匹配会从上次结束位置继续，如果手动多次调用 exec 又不重置 lastIndex，就会跳过前面。</p></details><details><summary>怎么匹配换行？</summary><p>JS 里用 `[\s\S]` 或加 `s` 标志让 `.` 匹配换行。</p></details></div><div class="sech"><span>其他工具 / TOOLS</span><i></i><span>6</span></div><div class="cells cells--2"><a class="cell" href="/tools/json.html"><span class="n" aria-hidden="true">01</span><b>JSON 格式化 / 校验</b><span class="d">粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="cell" href="/tools/timestamp.html"><span class="n" aria-hidden="true">02</span><b>时间戳转换</b><span class="d">秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="cell" href="/tools/base64.html"><span class="n" aria-hidden="true">03</span><b>Base64 / URL 编解码</b><span class="d">中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="cell" href="/tools/case.html"><span class="n" aria-hidden="true">04</span><b>命名风格转换</b><span class="d">camelCase / snake_case / kebab-case 一次转好</span></a><a class="cell" href="/tools/color.html"><span class="n" aria-hidden="true">05</span><b>颜色格式转换</b><span class="d">HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="cell" href="/tools/csvjson.html"><span class="n" aria-hidden="true">06</span><b>CSV ↔ JSON</b><span class="d">Excel 复制出来的表格，直接变 JSON</span></a></div></div></div>
   </div>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div>© <span id="year">2026</span> 顺手工具箱　·　不用登录、不上传服务器，浏览器里直接算完</div>
+    <div class="fname">顺手<i>工具箱</i></div>
+    <div>© <span id="year">2026</span>　不用登录、不上传服务器，浏览器里直接算完</div>
     <nav>
       <a href="/about.html">关于</a>
       <a href="/contact.html">联系</a>
@@ -81,6 +67,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=f5d607a0"></script>
+<script src="/assets/tools.js?v=604a32bb"></script>
 </body>
 </html>

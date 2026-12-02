@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>时间戳转换 - 顺手工具箱</title>
 <meta name="description" content="秒 / 毫秒 / 日期互转，顺手给出「几天前」 不用登录、不上传服务器，浏览器里直接算完">
-<link rel="stylesheet" href="/assets/style.css?v=f5d607a0">
+<link rel="stylesheet" href="/assets/style.css?v=604a32bb">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 </head>
 <body data-tool="timestamp">
@@ -17,11 +17,7 @@
 </header>
 <main>
   <div class="wrap">
-<div class="crumb"><a href="/index.html">首页</a> / <a href="/tools/index.html">全部工具</a> / 时间戳转换</div>
-<h1>⏱ 时间戳转换</h1>
-<p class="lead">秒 / 毫秒 / 日期互转，顺手给出「几天前」</p>
-<div class="panel" style="margin:14px 0">
-
+<div class="page"><div class="rule"></div><div class="rail"><div class="kicker"><span>TIMESTAMP TOOL</span><i></i><span>开发</span></div><h1 class="ptitle"><b>时间戳</b><em>转换</em></h1><p class="rlead">秒 / 毫秒 / 日期互转，顺手给出「几天前」</p><div class="bignum" aria-hidden="true">02</div><dl class="specs"><div><dt>处理</dt><dd>本机浏览器</dd></div><div><dt>上传</dt><dd>无</dd></div><div><dt>单位</dt><dd>秒 / 毫秒 / 日期</dd></div></dl></div><div class="stage">
 <p class="hint" style="margin-top:0">当前时间戳（秒 / 毫秒）：<b id="ts-now">—</b>
   <button class="ghost sm" id="ts-nowcopy" style="margin-left:8px">复制秒级</button></p>
 <label class="f">输入时间戳或日期时间</label>
@@ -34,38 +30,28 @@
 </div>
 <pre class="out" id="ts-out"></pre>
 <p class="hint" id="ts-msg"></p>
-
-</div>
-<div class="doc">
-<h2>为什么不用记事本自己算</h2>
+</div></div><div class="page page--note"><div class="rail"><div class="kicker"><span>NOTES</span><i></i><span>说明</span></div><ul class="toc"><li><a href="#h1">为什么不用记事本自己算</a></li><li><a href="#h2">这个工具怎么处理</a></li><li><a href="#h3">常见场景</a></li><li><a href="#h4">提醒</a></li></ul></div><div class="stage stage--doc"><div class="doc"><h2 id="h1">为什么不用记事本自己算</h2>
 <p>时间戳问题有两个隐蔽的坑：一是<strong>单位</strong>——秒和毫秒差 1000 倍，13 位是毫秒、10 位是秒，混用会得到一个 1970 年或者几万年后的日期；二是<strong>时区</strong>——<code>new Date()</code> 解析不带时区的字符串时按本地时区处理，而服务器日志里的时间通常是 UTC，差 8 小时就会把「昨天的故障」看成今天。</p>
-<h2>这个工具怎么处理</h2>
+<h2 id="h2">这个工具怎么处理</h2>
 <ul>
 <li>输入 10 位数字按秒、13 位按毫秒自动判断，也可以手动指定。</li>
 <li>输入日期时间（<code>2026-11-07 15:30:00</code>）会按<strong>本机时区</strong>解析，并同时给出 ISO 8601 与 UTC 表示。</li>
 <li>附带「距现在多久」，用来快速判断某个日志时间是不是刚刚发生。</li>
 </ul>
-<h2>常见场景</h2>
+<h2 id="h3">常见场景</h2>
 <ul>
 <li>排查缓存过期时间：把接口里的 <code>expires_at</code> 转成人类可读，确认是不是被设成了 0。</li>
 <li>校验数据库里存的时间：如果看到 1970-01-01，基本可以确定是把秒当毫秒用了。</li>
 <li>对时：页面顶部实时显示当前秒级/毫秒级时间戳，可以直接和日志比对。</li>
 </ul>
-<h2>提醒</h2>
-<p>中国不实行夏令时，UTC+8 全年固定，所以国内业务里时区问题相对少；但一旦涉及海外用户或云服务商日志（多为 UTC），务必先统一到 UTC 再算。</p>
-<div class="faq"><details><summary>为什么 13 位时间戳要除以 1000？</summary><p>JavaScript 的 Date 以毫秒为单位，Unix 时间戳习惯以秒为单位。13 位是毫秒级（约到 2286 年），10 位是秒级。</p></details><details><summary>后端返回的时间没有时区，怎么判断？</summary><p>先看数量级：如果转出来和你的预期差整 8 小时，几乎肯定是 UTC 被当成本地时间了。</p></details><details><summary>时间戳能为负数吗？</summary><p>能，表示 1970-01-01 之前的时间。历史数据（如出生日期）可能出现。</p></details></div>
-</div>
-<div class="card" style="margin-top:26px">
-  <b>其他工具</b>
-  <div class="grid" style="margin-top:10px">
-    <a class="tool-card" href="/tools/json.html"><b><em>🧩</em>JSON 格式化 / 校验</b><span>粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="tool-card" href="/tools/base64.html"><b><em>🔐</em>Base64 / URL 编解码</b><span>中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="tool-card" href="/tools/case.html"><b><em>🔤</em>命名风格转换</b><span>camelCase / snake_case / kebab-case 一次转好</span></a><a class="tool-card" href="/tools/color.html"><b><em>🎨</em>颜色格式转换</b><span>HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="tool-card" href="/tools/csvjson.html"><b><em>📊</em>CSV ↔ JSON</b><span>Excel 复制出来的表格，直接变 JSON</span></a><a class="tool-card" href="/tools/regex.html"><b><em>🔍</em>正则表达式测试</b><span>边写边看匹配位置和分组，不必来回改代码</span></a>
-  </div>
-</div>
+<h2 id="h4">提醒</h2>
+<p>中国不实行夏令时，UTC+8 全年固定，所以国内业务里时区问题相对少；但一旦涉及海外用户或云服务商日志（多为 UTC），务必先统一到 UTC 再算。</p></div><div class="faq"><details><summary>为什么 13 位时间戳要除以 1000？</summary><p>JavaScript 的 Date 以毫秒为单位，Unix 时间戳习惯以秒为单位。13 位是毫秒级（约到 2286 年），10 位是秒级。</p></details><details><summary>后端返回的时间没有时区，怎么判断？</summary><p>先看数量级：如果转出来和你的预期差整 8 小时，几乎肯定是 UTC 被当成本地时间了。</p></details><details><summary>时间戳能为负数吗？</summary><p>能，表示 1970-01-01 之前的时间。历史数据（如出生日期）可能出现。</p></details></div><div class="sech"><span>其他工具 / TOOLS</span><i></i><span>6</span></div><div class="cells cells--2"><a class="cell" href="/tools/json.html"><span class="n" aria-hidden="true">01</span><b>JSON 格式化 / 校验</b><span class="d">粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="cell" href="/tools/base64.html"><span class="n" aria-hidden="true">03</span><b>Base64 / URL 编解码</b><span class="d">中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="cell" href="/tools/case.html"><span class="n" aria-hidden="true">04</span><b>命名风格转换</b><span class="d">camelCase / snake_case / kebab-case 一次转好</span></a><a class="cell" href="/tools/color.html"><span class="n" aria-hidden="true">05</span><b>颜色格式转换</b><span class="d">HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="cell" href="/tools/csvjson.html"><span class="n" aria-hidden="true">06</span><b>CSV ↔ JSON</b><span class="d">Excel 复制出来的表格，直接变 JSON</span></a><a class="cell" href="/tools/regex.html"><span class="n" aria-hidden="true">07</span><b>正则表达式测试</b><span class="d">边写边看匹配位置和分组，不必来回改代码</span></a></div></div></div>
   </div>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div>© <span id="year">2026</span> 顺手工具箱　·　不用登录、不上传服务器，浏览器里直接算完</div>
+    <div class="fname">顺手<i>工具箱</i></div>
+    <div>© <span id="year">2026</span>　不用登录、不上传服务器，浏览器里直接算完</div>
     <nav>
       <a href="/about.html">关于</a>
       <a href="/contact.html">联系</a>
@@ -74,6 +60,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=f5d607a0"></script>
+<script src="/assets/tools.js?v=604a32bb"></script>
 </body>
 </html>

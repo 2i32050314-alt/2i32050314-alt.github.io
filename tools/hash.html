@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>哈希校验（SHA） - 顺手工具箱</title>
 <meta name="description" content="算文本或文件的 SHA 值，核对下载是否完整 不用登录、不上传服务器，浏览器里直接算完">
-<link rel="stylesheet" href="/assets/style.css?v=f5d607a0">
+<link rel="stylesheet" href="/assets/style.css?v=604a32bb">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 </head>
 <body data-tool="hash">
@@ -17,11 +17,7 @@
 </header>
 <main>
   <div class="wrap">
-<div class="crumb"><a href="/index.html">首页</a> / <a href="/tools/index.html">全部工具</a> / 哈希校验（SHA）</div>
-<h1>🧾 哈希校验（SHA）</h1>
-<p class="lead">算文本或文件的 SHA 值，核对下载是否完整</p>
-<div class="panel" style="margin:14px 0">
-
+<div class="page"><div class="rule"></div><div class="rail"><div class="kicker"><span>HASH TOOL</span><i></i><span>开发</span></div><h1 class="ptitle"><b>哈希</b><em>校验</em></h1><p class="rlead">算文本或文件的 SHA 值，核对下载是否完整</p><div class="bignum" aria-hidden="true">13</div><dl class="specs"><div><dt>处理</dt><dd>本机浏览器</dd></div><div><dt>上传</dt><dd>无</dd></div><div><dt>算法</dt><dd>SHA-1 / 256 / 384 / 512</dd></div></dl></div><div class="stage">
 <div class="row">
   <select id="hash-algo" style="width:200px">
     <option value="SHA-256">SHA-256（最常用）</option>
@@ -38,35 +34,25 @@
 <input type="file" id="hash-file">
 <pre class="out" id="hash-out"></pre>
 <p class="hint" id="hash-msg"></p>
-
-</div>
-<div class="doc">
-<h2>哈希用来干什么</h2>
+</div></div><div class="page page--note"><div class="rail"><div class="kicker"><span>NOTES</span><i></i><span>说明</span></div><ul class="toc"><li><a href="#h1">哈希用来干什么</a></li><li><a href="#h2">算法怎么选</a></li><li><a href="#h3">一个常见误解</a></li><li><a href="#h4">实现细节</a></li></ul></div><div class="stage stage--doc"><div class="doc"><h2 id="h1">哈希用来干什么</h2>
 <p>校验文件完整性：下载完对一下官方公布的 SHA-256，一致说明没被篡改、没传坏。或者比对两份配置是否「逻辑上完全相同」——哈希不同则内容必有差异。</p>
-<h2>算法怎么选</h2>
+<h2 id="h2">算法怎么选</h2>
 <ul>
 <li><strong>SHA-256</strong>：默认选它，够安全也够快。</li>
 <li><strong>SHA-1</strong>：已被证明可构造碰撞，只用于兼容老系统，不要用于安全场景。</li>
 <li><strong>SHA-384 / SHA-512</strong>：更长的输出，安全裕度更高，速度略慢。</li>
 <li><strong>MD5</strong>：只用于判断「文件是否相同」这类非对抗场景，绝不能用于校验下载包的完整性。</li>
 </ul>
-<h2>一个常见误解</h2>
+<h2 id="h3">一个常见误解</h2>
 <p>哈希不是加密，不可逆。但简单文本（比如常见密码）的哈希可以被彩虹表反查，所以密码存储要用加盐 + 慢哈希（bcrypt、scrypt、Argon2），而不是直接 SHA-256。</p>
-<h2>实现细节</h2>
-<p>使用浏览器原生 WebCrypto。注意它只在 HTTPS 或 localhost 下可用——用 <code>file://</code> 直接打开本地 HTML 会拿不到 <code>crypto.subtle</code>。</p>
-<div class="faq"><details><summary>文件的哈希要下载完整文件才能算吗？</summary><p>是的。哈希是逐字节计算的，必须读完全部内容。大文件会占用一些内存和几秒时间。</p></details><details><summary>为什么同样的文本，我算出来和别人不一样？</summary><p>多半是编码或换行差异：Windows 的 CRLF 与 Unix 的 LF，或者末尾多了一个换行。</p></details><details><summary>支持 MD5 吗？</summary><p>WebCrypto 不提供 MD5。需要用 MD5 的场景（老接口签名）请用专门的库。</p></details></div>
-</div>
-<div class="card" style="margin-top:26px">
-  <b>其他工具</b>
-  <div class="grid" style="margin-top:10px">
-    <a class="tool-card" href="/tools/json.html"><b><em>🧩</em>JSON 格式化 / 校验</b><span>粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="tool-card" href="/tools/timestamp.html"><b><em>⏱</em>时间戳转换</b><span>秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="tool-card" href="/tools/base64.html"><b><em>🔐</em>Base64 / URL 编解码</b><span>中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="tool-card" href="/tools/case.html"><b><em>🔤</em>命名风格转换</b><span>camelCase / snake_case / kebab-case 一次转好</span></a><a class="tool-card" href="/tools/color.html"><b><em>🎨</em>颜色格式转换</b><span>HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="tool-card" href="/tools/csvjson.html"><b><em>📊</em>CSV ↔ JSON</b><span>Excel 复制出来的表格，直接变 JSON</span></a>
-  </div>
-</div>
+<h2 id="h4">实现细节</h2>
+<p>使用浏览器原生 WebCrypto。注意它只在 HTTPS 或 localhost 下可用——用 <code>file://</code> 直接打开本地 HTML 会拿不到 <code>crypto.subtle</code>。</p></div><div class="faq"><details><summary>文件的哈希要下载完整文件才能算吗？</summary><p>是的。哈希是逐字节计算的，必须读完全部内容。大文件会占用一些内存和几秒时间。</p></details><details><summary>为什么同样的文本，我算出来和别人不一样？</summary><p>多半是编码或换行差异：Windows 的 CRLF 与 Unix 的 LF，或者末尾多了一个换行。</p></details><details><summary>支持 MD5 吗？</summary><p>WebCrypto 不提供 MD5。需要用 MD5 的场景（老接口签名）请用专门的库。</p></details></div><div class="sech"><span>其他工具 / TOOLS</span><i></i><span>6</span></div><div class="cells cells--2"><a class="cell" href="/tools/json.html"><span class="n" aria-hidden="true">01</span><b>JSON 格式化 / 校验</b><span class="d">粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="cell" href="/tools/timestamp.html"><span class="n" aria-hidden="true">02</span><b>时间戳转换</b><span class="d">秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="cell" href="/tools/base64.html"><span class="n" aria-hidden="true">03</span><b>Base64 / URL 编解码</b><span class="d">中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="cell" href="/tools/case.html"><span class="n" aria-hidden="true">04</span><b>命名风格转换</b><span class="d">camelCase / snake_case / kebab-case 一次转好</span></a><a class="cell" href="/tools/color.html"><span class="n" aria-hidden="true">05</span><b>颜色格式转换</b><span class="d">HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="cell" href="/tools/csvjson.html"><span class="n" aria-hidden="true">06</span><b>CSV ↔ JSON</b><span class="d">Excel 复制出来的表格，直接变 JSON</span></a></div></div></div>
   </div>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div>© <span id="year">2026</span> 顺手工具箱　·　不用登录、不上传服务器，浏览器里直接算完</div>
+    <div class="fname">顺手<i>工具箱</i></div>
+    <div>© <span id="year">2026</span>　不用登录、不上传服务器，浏览器里直接算完</div>
     <nav>
       <a href="/about.html">关于</a>
       <a href="/contact.html">联系</a>
@@ -75,6 +61,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=f5d607a0"></script>
+<script src="/assets/tools.js?v=604a32bb"></script>
 </body>
 </html>

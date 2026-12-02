@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>JSON 格式化 / 校验 - 顺手工具箱</title>
 <meta name="description" content="粘贴一段 JSON，立刻看出哪里多了一个逗号 不用登录、不上传服务器，浏览器里直接算完">
-<link rel="stylesheet" href="/assets/style.css?v=f5d607a0">
+<link rel="stylesheet" href="/assets/style.css?v=604a32bb">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 </head>
 <body data-tool="json">
@@ -17,11 +17,7 @@
 </header>
 <main>
   <div class="wrap">
-<div class="crumb"><a href="/index.html">首页</a> / <a href="/tools/index.html">全部工具</a> / JSON 格式化 / 校验</div>
-<h1>🧩 JSON 格式化 / 校验</h1>
-<p class="lead">粘贴一段 JSON，立刻看出哪里多了一个逗号</p>
-<div class="panel" style="margin:14px 0">
-
+<div class="page"><div class="rule"></div><div class="rail"><div class="kicker"><span>JSON TOOL</span><i></i><span>开发</span></div><h1 class="ptitle"><b>JSON</b><em>格式化</em></h1><p class="rlead">粘贴一段 JSON，立刻看出哪里多了一个逗号</p><div class="bignum" aria-hidden="true">01</div><dl class="specs"><div><dt>处理</dt><dd>本机浏览器</dd></div><div><dt>上传</dt><dd>无</dd></div><div><dt>校验</dt><dd>语法错误定位</dd></div></dl></div><div class="stage">
 <label class="f">粘贴 JSON</label>
 <textarea id="json-in" placeholder='{"name":"张三","tags":["a","b"],"ok":true}' style="min-height:170px"></textarea>
 <div class="row">
@@ -32,35 +28,25 @@
 </div>
 <pre class="out" id="json-out"></pre>
 <p class="hint" id="json-msg"></p>
-
-</div>
-<div class="doc">
-<h2>什么时候需要它</h2>
+</div></div><div class="page page--note"><div class="rail"><div class="kicker"><span>NOTES</span><i></i><span>说明</span></div><ul class="toc"><li><a href="#h1">什么时候需要它</a></li><li><a href="#h2">使用要点</a></li><li><a href="#h3">一个容易踩的坑</a></li><li><a href="#h4">隐私说明</a></li></ul></div><div class="stage stage--doc"><div class="doc"><h2 id="h1">什么时候需要它</h2>
 <p>接口返回了一大段挤在一起的 JSON，肉眼找不到那个多余的逗号；或者线上和本地两份配置结构不一致，想按字母序排一下再比对。这个工具做的事很单一：解析、报告错误位置、按你选的方式输出。</p>
-<h2>使用要点</h2>
+<h2 id="h2">使用要点</h2>
 <ul>
 <li><strong>格式化</strong>：2 空格缩进，方便逐行看层级。</li>
 <li><strong>压缩</strong>：去掉所有空白，用于塞进 URL 参数或配置文件。</li>
 <li><strong>键名排序</strong>：递归按字母序重排所有对象的键，用于对比两份本该相同的 JSON。注意数组顺序不会被改动，所以数组里的元素顺序依然是有意义的差异。</li>
 <li>报错会指出第几行第几列。JSON 的常见错误只有三类：多余的逗号（最后一个元素后面）、用了单引号、键名没加引号。</li>
 </ul>
-<h2>一个容易踩的坑</h2>
+<h2 id="h3">一个容易踩的坑</h2>
 <p><code>JSON.parse</code> 对制表符、全角引号、中文逗号一律不容忍。从 Excel 或聊天软件里复制出来的内容，先确认引号是半角 <code>"</code>。如果你的内容里确实有中文引号，属于字符串内容而非语法符号，那没问题——只要它在引号内部。</p>
-<h2>隐私说明</h2>
-<p>解析在浏览器里完成，粘贴的内容不会发到任何服务器。涉及密钥、客户数据的内容可以放心处理（但仍建议不要整段贴进任何联网页面）。</p>
-<div class="faq"><details><summary>JSON 和 JavaScript 对象字面量有什么区别？</summary><p>JSON 更严格：键必须用双引号、不能有注释、不能有尾逗号、不能有 undefined 和函数。JS 对象字面量这些都允许，所以能跑的 JS 代码不一定能当 JSON 解析。</p></details><details><summary>为什么我的 JSON 只有一行，格式化后变长了很多？</summary><p>缩进和换行都是合法空白，只是给人看的。体积敏感的场景（URL 参数、嵌入配置）用「压缩」输出即可。</p></details><details><summary>大文件会卡吗？</summary><p>几 MB 的文本在普通电脑上是毫秒级。超过 50 MB 浏览器可能明显卡顿，建议改用命令行 jq。</p></details></div>
-</div>
-<div class="card" style="margin-top:26px">
-  <b>其他工具</b>
-  <div class="grid" style="margin-top:10px">
-    <a class="tool-card" href="/tools/timestamp.html"><b><em>⏱</em>时间戳转换</b><span>秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="tool-card" href="/tools/base64.html"><b><em>🔐</em>Base64 / URL 编解码</b><span>中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="tool-card" href="/tools/case.html"><b><em>🔤</em>命名风格转换</b><span>camelCase / snake_case / kebab-case 一次转好</span></a><a class="tool-card" href="/tools/color.html"><b><em>🎨</em>颜色格式转换</b><span>HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="tool-card" href="/tools/csvjson.html"><b><em>📊</em>CSV ↔ JSON</b><span>Excel 复制出来的表格，直接变 JSON</span></a><a class="tool-card" href="/tools/regex.html"><b><em>🔍</em>正则表达式测试</b><span>边写边看匹配位置和分组，不必来回改代码</span></a>
-  </div>
-</div>
+<h2 id="h4">隐私说明</h2>
+<p>解析在浏览器里完成，粘贴的内容不会发到任何服务器。涉及密钥、客户数据的内容可以放心处理（但仍建议不要整段贴进任何联网页面）。</p></div><div class="faq"><details><summary>JSON 和 JavaScript 对象字面量有什么区别？</summary><p>JSON 更严格：键必须用双引号、不能有注释、不能有尾逗号、不能有 undefined 和函数。JS 对象字面量这些都允许，所以能跑的 JS 代码不一定能当 JSON 解析。</p></details><details><summary>为什么我的 JSON 只有一行，格式化后变长了很多？</summary><p>缩进和换行都是合法空白，只是给人看的。体积敏感的场景（URL 参数、嵌入配置）用「压缩」输出即可。</p></details><details><summary>大文件会卡吗？</summary><p>几 MB 的文本在普通电脑上是毫秒级。超过 50 MB 浏览器可能明显卡顿，建议改用命令行 jq。</p></details></div><div class="sech"><span>其他工具 / TOOLS</span><i></i><span>6</span></div><div class="cells cells--2"><a class="cell" href="/tools/timestamp.html"><span class="n" aria-hidden="true">02</span><b>时间戳转换</b><span class="d">秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="cell" href="/tools/base64.html"><span class="n" aria-hidden="true">03</span><b>Base64 / URL 编解码</b><span class="d">中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="cell" href="/tools/case.html"><span class="n" aria-hidden="true">04</span><b>命名风格转换</b><span class="d">camelCase / snake_case / kebab-case 一次转好</span></a><a class="cell" href="/tools/color.html"><span class="n" aria-hidden="true">05</span><b>颜色格式转换</b><span class="d">HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="cell" href="/tools/csvjson.html"><span class="n" aria-hidden="true">06</span><b>CSV ↔ JSON</b><span class="d">Excel 复制出来的表格，直接变 JSON</span></a><a class="cell" href="/tools/regex.html"><span class="n" aria-hidden="true">07</span><b>正则表达式测试</b><span class="d">边写边看匹配位置和分组，不必来回改代码</span></a></div></div></div>
   </div>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div>© <span id="year">2026</span> 顺手工具箱　·　不用登录、不上传服务器，浏览器里直接算完</div>
+    <div class="fname">顺手<i>工具箱</i></div>
+    <div>© <span id="year">2026</span>　不用登录、不上传服务器，浏览器里直接算完</div>
     <nav>
       <a href="/about.html">关于</a>
       <a href="/contact.html">联系</a>
@@ -69,6 +55,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=f5d607a0"></script>
+<script src="/assets/tools.js?v=604a32bb"></script>
 </body>
 </html>

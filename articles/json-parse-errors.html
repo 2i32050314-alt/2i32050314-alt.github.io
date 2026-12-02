@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>粘贴的 JSON 老是报错？九成是这三个原因 - 顺手工具箱</title>
 <meta name="description" content="JSON.parse 的报错只说哪里错，不说为什么错。把三类常见错误理清，比反复试更快。">
-<link rel="stylesheet" href="/assets/style.css?v=f5d607a0">
+<link rel="stylesheet" href="/assets/style.css?v=604a32bb">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -17,23 +17,19 @@
 </header>
 <main>
   <div class="wrap">
-<div class="crumb"><a href="/index.html">首页</a> / <a href="/articles/index.html">使用笔记</a></div>
-<h1>粘贴的 JSON 老是报错？九成是这三个原因</h1>
-<p class="hint" style="margin-top:0">2026-11-08　·　Demo_Li</p>
-<div class="doc">
-<p>JSON 的语法规则只有一个页面那么长，但报错信息通常只有一句 <code>Unexpected token</code>，位置还常常指向一个看起来完全正常的地方。原因在于解析器读到非法字符的那一刻才报错，而问题往往出现在它前面。</p>
+<div class="page page--note"><div class="rule"></div><div class="rail"><div class="kicker"><span>NOTE</span><i></i><span>使用笔记</span></div><dl class="specs"><div><dt>日期</dt><dd>2026-11-08</dd></div><div><dt>作者</dt><dd>Demo_Li</dd></div><div><dt>阅读</dt><dd>2 分钟</dd></div></dl><ul class="toc"><li><a href="#h1">一、最后一个元素后面多了逗号</a></li><li><a href="#h2">二、用了单引号</a></li><li><a href="#h3">三、不可见的字符</a></li><li><a href="#h4">另外两种会被误认成语法错误的情况</a></li><li><a href="#h5">报错位置怎么用</a></li></ul></div><div class="stage stage--doc"><h1 class="art-title">粘贴的 JSON 老是报错？九成是这三个原因</h1><div class="doc" style="margin-top:24px"><p>JSON 的语法规则只有一个页面那么长，但报错信息通常只有一句 <code>Unexpected token</code>，位置还常常指向一个看起来完全正常的地方。原因在于解析器读到非法字符的那一刻才报错，而问题往往出现在它前面。</p>
 <p>下面三类占了绝大多数情况。</p>
-<h2>一、最后一个元素后面多了逗号</h2>
+<h2 id="h1">一、最后一个元素后面多了逗号</h2>
 <pre><code>{
   &quot;a&quot;: 1,
   &quot;b&quot;: 2,
 }</code></pre>
 <p>JavaScript 里这是合法的（尾随逗号从 ES5 起就允许），JSON 里不是。解析器读到收尾的 <code>}</code> 之前那个 <code>,</code>，期望的是一个键名，于是报 <code>Unexpected token }</code>。看到报错指向右花括号或右方括号，先往左看一个字符。</p>
-<h2>二、用了单引号</h2>
+<h2 id="h2">二、用了单引号</h2>
 <p>JSON 规范要求字符串和键名都必须用双引号。从 Python 字典打印、从某些日志、从手写的配置片段复制过来的内容，经常带着单引号：</p>
 <pre><code>{&#x27;name&#x27;: &#x27;test&#x27;}</code></pre>
 <p>报错通常出现在第一个单引号处，信息类似 <code>Unexpected token '</code>。全量替换成双引号即可，但字符串内部如果本来就有双引号，需要转义。</p>
-<h2>三、不可见的字符</h2>
+<h2 id="h3">三、不可见的字符</h2>
 <p>这一类最难查，因为复制出来的内容看起来是对的。常见的有：</p>
 <ul>
 <li>从网页复制时带上的全角逗号，或中文引号；</li>
@@ -41,22 +37,18 @@
 <li>文件开头或结尾的 BOM，在编辑器里完全看不见。</li>
 </ul>
 <p>判断方法很直接：把内容粘贴到能显示不可见字符的编辑器里，或者用本工具解析。报错的列位置通常正好落在那个字符上。</p>
-<h2>另外两种会被误认成语法错误的情况</h2>
+<h2 id="h4">另外两种会被误认成语法错误的情况</h2>
 <p>数字格式不对。JSON 不允许 <code>+1</code>、<code>.5</code>、<code>01</code> 这种写法，也不允许 <code>NaN</code> 和 <code>Infinity</code>。要表示它们只能改成字符串。</p>
 <p>注释。JSON 标准里没有注释。很多工具接受带注释的变体，但 <code>JSON.parse</code> 不接受。把注释删掉再解析，或者在构建步骤里换成支持 JSON5 的解析器。</p>
-<h2>报错位置怎么用</h2>
+<h2 id="h5">报错位置怎么用</h2>
 <p>本工具会把报错里的字符偏移换算成第几行第几列。拿到位置后不要只盯那一列，往回退一到两个 token 看。尤其是遇到以 <code>}</code>、<code>]</code> 结尾的报错时，问题几乎总在它前面那个逗号。</p>
-<p>顺带说一句，工具会显示节点数量和输出体积。有时候你以为是格式问题，实际是把两份不同的数据贴串了，体积差一倍就能看出来。</p>
-</div>
-<div class="card" style="margin-top:28px">
-  <b>这页提到的工具</b>
-  <p class="hint" style="margin:6px 0 0"><a href="/tools/index.html">打开全部工具 →</a></p>
-</div>
+<p>顺带说一句，工具会显示节点数量和输出体积。有时候你以为是格式问题，实际是把两份不同的数据贴串了，体积差一倍就能看出来。</p></div><div class="sech"><span>接着读 / MORE</span><i></i><span>3</span></div><ul class="rows"><li><a href="/articles/pdf-merge-notes.html"><time>2026-12-02</time><span><b>合并 PDF 这件小事，为什么那么多网站要你先上传</b><span class="d">发票、合同、证件扫描件——合并 PDF 为什么值得在本地做，以及加密文件为什么装订失败。</span></span></a></li><li><a href="/articles/base64-misconceptions.html"><time>2026-11-08</time><span><b>Base64 的三个误解：它不是加密，还会让体积变大</b><span class="d">中文乱码、体积膨胀、URL 里要不要换字符表，三个常见问题的机制解释。</span></span></a></li><li><a href="/articles/chinese-word-count.html"><time>2026-11-08</time><span><b>中文「字数」到底怎么算</b><span class="d">Word、公众号、微博、论文各有一套口径。投出去之前先确认对方按哪个算。</span></span></a></li></ul></div></div>
   </div>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div>© <span id="year">2026</span> 顺手工具箱　·　不用登录、不上传服务器，浏览器里直接算完</div>
+    <div class="fname">顺手<i>工具箱</i></div>
+    <div>© <span id="year">2026</span>　不用登录、不上传服务器，浏览器里直接算完</div>
     <nav>
       <a href="/about.html">关于</a>
       <a href="/contact.html">联系</a>
@@ -65,6 +57,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=f5d607a0"></script>
+<script src="/assets/tools.js?v=604a32bb"></script>
 </body>
 </html>

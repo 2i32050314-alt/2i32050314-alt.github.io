@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>哈希校验怎么用才不算白做 - 顺手工具箱</title>
 <meta name="description" content="SHA-256 校验下载文件、比对配置是否一致。哪些算法能用，哪些只是心理安慰。">
-<link rel="stylesheet" href="/assets/style.css?v=f5d607a0">
+<link rel="stylesheet" href="/assets/style.css?v=604a32bb">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -17,15 +17,11 @@
 </header>
 <main>
   <div class="wrap">
-<div class="crumb"><a href="/index.html">首页</a> / <a href="/articles/index.html">使用笔记</a></div>
-<h1>哈希校验怎么用才不算白做</h1>
-<p class="hint" style="margin-top:0">2026-11-08　·　Demo_Li</p>
-<div class="doc">
-<p>下载页面上挂着一行 SHA-256，很多人扫一眼就算「验证过了」。真正的校验要自己做一遍，而且要和对的地方比。</p>
-<h2>校验文件完整性</h2>
+<div class="page page--note"><div class="rule"></div><div class="rail"><div class="kicker"><span>NOTE</span><i></i><span>使用笔记</span></div><dl class="specs"><div><dt>日期</dt><dd>2026-11-08</dd></div><div><dt>作者</dt><dd>Demo_Li</dd></div><div><dt>阅读</dt><dd>2 分钟</dd></div></dl><ul class="toc"><li><a href="#h1">校验文件完整性</a></li><li><a href="#h2">算法怎么选</a></li><li><a href="#h3">哈希不是加密</a></li><li><a href="#h4">一个常见的差异来源</a></li><li><a href="#h5">实现上的注意点</a></li></ul></div><div class="stage stage--doc"><h1 class="art-title">哈希校验怎么用才不算白做</h1><div class="doc" style="margin-top:24px"><p>下载页面上挂着一行 SHA-256，很多人扫一眼就算「验证过了」。真正的校验要自己做一遍，而且要和对的地方比。</p>
+<h2 id="h1">校验文件完整性</h2>
 <p>服务端发布文件时给出哈希，你下载完成后在本机算一遍，两个值一样才说明文件完整且未被篡改。</p>
 <p>这一步能挡住两类问题：传输中断导致的文件损坏，以及被中间人替换过的安装包。它挡不住的是「服务端本身就给了错的文件」——那时候你比对的哈希也是错的，两边一致反而更安心，这是哈希校验的边界。</p>
-<h2>算法怎么选</h2>
+<h2 id="h2">算法怎么选</h2>
 <ul>
 <li>SHA-256：默认选它。够安全，浏览器原生支持，速度快。</li>
 <li>SHA-1：已被证明可以构造碰撞，只用于兼容老系统，别用于安全场景。</li>
@@ -33,10 +29,10 @@
 <li>MD5：只适合判断文件是否相同这类非对抗场景。绝对不能用来校验下载包的完整性。</li>
 </ul>
 <p>「构造碰撞」的意思是攻击者可以造出两个内容不同但哈希相同的文件。SHA-1 现在能做到这件事，成本已经不高。</p>
-<h2>哈希不是加密</h2>
+<h2 id="h3">哈希不是加密</h2>
 <p>哈希是单向的，理论上不可逆。但简单文本（比如常见密码）的哈希可以被彩虹表直接反查——因为候选空间太小，预先算好一张表就能查。</p>
 <p>所以密码存储不能用 SHA-256 裸哈希，要用加盐加慢哈希（bcrypt、scrypt、Argon2）。盐让每个用户的哈希唯一，彩虹表失效；慢哈希让每次尝试的代价变高，暴力破解变贵。这三件事缺一不可。</p>
-<h2>一个常见的差异来源</h2>
+<h2 id="h4">一个常见的差异来源</h2>
 <p>同样一段文字，两个人算出来的哈希不一样，最常见的原因是换行符和编码：</p>
 <ul>
 <li>Windows 的 CRLF 与 Unix 的 LF 差一个字节，哈希完全不同；</li>
@@ -44,19 +40,15 @@
 <li>文本编码不同（UTF-8 与 UTF-8 with BOM）。</li>
 </ul>
 <p>比对配置文件的哈希时，先统一换行符，否则会得到「内容一样但哈希不同」的假警报。</p>
-<h2>实现上的注意点</h2>
+<h2 id="h5">实现上的注意点</h2>
 <p>浏览器原生的 WebCrypto 只在 HTTPS 或 localhost 下可用。用 <code>file://</code> 直接打开本地 HTML 会拿不到 <code>crypto.subtle</code>，表现是 <code>undefined</code> 而不是报错，容易误判成代码写错。</p>
-<p>本工具的哈希功能就走 WebCrypto，所以你在这页面上能算出结果，说明环境是正常的。</p>
-</div>
-<div class="card" style="margin-top:28px">
-  <b>这页提到的工具</b>
-  <p class="hint" style="margin:6px 0 0"><a href="/tools/index.html">打开全部工具 →</a></p>
-</div>
+<p>本工具的哈希功能就走 WebCrypto，所以你在这页面上能算出结果，说明环境是正常的。</p></div><div class="sech"><span>接着读 / MORE</span><i></i><span>3</span></div><ul class="rows"><li><a href="/articles/pdf-merge-notes.html"><time>2026-12-02</time><span><b>合并 PDF 这件小事，为什么那么多网站要你先上传</b><span class="d">发票、合同、证件扫描件——合并 PDF 为什么值得在本地做，以及加密文件为什么装订失败。</span></span></a></li><li><a href="/articles/base64-misconceptions.html"><time>2026-11-08</time><span><b>Base64 的三个误解：它不是加密，还会让体积变大</b><span class="d">中文乱码、体积膨胀、URL 里要不要换字符表，三个常见问题的机制解释。</span></span></a></li><li><a href="/articles/chinese-word-count.html"><time>2026-11-08</time><span><b>中文「字数」到底怎么算</b><span class="d">Word、公众号、微博、论文各有一套口径。投出去之前先确认对方按哪个算。</span></span></a></li></ul></div></div>
   </div>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div>© <span id="year">2026</span> 顺手工具箱　·　不用登录、不上传服务器，浏览器里直接算完</div>
+    <div class="fname">顺手<i>工具箱</i></div>
+    <div>© <span id="year">2026</span>　不用登录、不上传服务器，浏览器里直接算完</div>
     <nav>
       <a href="/about.html">关于</a>
       <a href="/contact.html">联系</a>
@@ -65,6 +57,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=f5d607a0"></script>
+<script src="/assets/tools.js?v=604a32bb"></script>
 </body>
 </html>

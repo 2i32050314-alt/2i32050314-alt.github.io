@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Base64 / URL 编解码 - 顺手工具箱</title>
 <meta name="description" content="中文不会乱码的 Base64，一并处理 URL 参数 不用登录、不上传服务器，浏览器里直接算完">
-<link rel="stylesheet" href="/assets/style.css?v=f5d607a0">
+<link rel="stylesheet" href="/assets/style.css?v=604a32bb">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 </head>
 <body data-tool="base64">
@@ -17,11 +17,7 @@
 </header>
 <main>
   <div class="wrap">
-<div class="crumb"><a href="/index.html">首页</a> / <a href="/tools/index.html">全部工具</a> / Base64 / URL 编解码</div>
-<h1>🔐 Base64 / URL 编解码</h1>
-<p class="lead">中文不会乱码的 Base64，一并处理 URL 参数</p>
-<div class="panel" style="margin:14px 0">
-
+<div class="page"><div class="rule"></div><div class="rail"><div class="kicker"><span>BASE64 TOOL</span><i></i><span>开发</span></div><h1 class="ptitle"><b>Base64</b><em>编解码</em></h1><p class="rlead">中文不会乱码的 Base64，一并处理 URL 参数</p><div class="bignum" aria-hidden="true">03</div><dl class="specs"><div><dt>处理</dt><dd>本机浏览器</dd></div><div><dt>上传</dt><dd>无</dd></div><div><dt>字符集</dt><dd>UTF-8 安全</dd></div></dl></div><div class="stage">
 <div class="row">
   <select id="b64-mode" style="width:200px">
     <option value="enc">文本 → Base64</option>
@@ -39,34 +35,24 @@
 </div>
 <pre class="out" id="b64-out"></pre>
 <p class="hint" id="b64-msg"></p>
-
-</div>
-<div class="doc">
-<h2>Base64 不是加密</h2>
+</div></div><div class="page page--note"><div class="rail"><div class="kicker"><span>NOTES</span><i></i><span>说明</span></div><ul class="toc"><li><a href="#h1">Base64 不是加密</a></li><li><a href="#h2">中文为什么会乱码</a></li><li><a href="#h3">URL 编码的区别</a></li><li><a href="#h4">典型用途</a></li></ul></div><div class="stage stage--doc"><div class="doc"><h2 id="h1">Base64 不是加密</h2>
 <p>这是最常被误解的一点：Base64 只是把二进制转成 64 个可打印字符，任何人拿到都能还原。它解决的是「二进制数据没法安全放进纯文本协议」的问题，比如把图片塞进 CSS、把二进制签名放进 HTTP 头、把中文放进只接受 ASCII 的字段。</p>
-<h2>中文为什么会乱码</h2>
+<h2 id="h2">中文为什么会乱码</h2>
 <p><code>btoa()</code> 只接受 Latin-1 字符，直接传中文会抛 <code>InvalidCharacterError</code>。正确做法是先 <code>TextEncoder</code> 编成 UTF-8 字节，再转 Base64。这个工具内置了这一步，所以中文、emoji 都不会出问题；解码时同理，先把字节还原再按 UTF-8 解释。</p>
-<h2>URL 编码的区别</h2>
+<h2 id="h3">URL 编码的区别</h2>
 <p>URL 编码（百分号编码）只转义在 URL 里有特殊含义的字符（空格、<code>&amp;</code>、<code>=</code>、中文等），结果里保留大量可读字符。同一个字符串，Base64 结果通常更长，URL 编码结果更短且可读。</p>
-<h2>典型用途</h2>
+<h2 id="h4">典型用途</h2>
 <ul>
 <li>把一段 JSON 放进 URL 参数（Base64 URL-safe 变体需要把 <code>+</code> <code>/</code> 换成 <code>-</code> <code>_</code>）。</li>
 <li>检查邮件头、JWT 的 payload 段（JWT 用的是 Base64URL，去掉尾部 <code>=</code>）。</li>
 <li>快速看一段乱码是不是 Base64：如果全是 <code>A-Za-z0-9+/=</code> 且长度是 4 的倍数，基本就是。</li>
-</ul>
-<div class="faq"><details><summary>Base64 会让体积变大多少？</summary><p>约 33%。因为 3 个字节变成 4 个字符。</p></details><details><summary>为什么解码时报「不是合法的 Base64」？</summary><p>常见原因：尾部 `=` 被截断、混入了换行以外的空白、用了 URL-safe 的 `-` `_` 而工具按标准表解析。</p></details><details><summary>能用来加密吗？</summary><p>不能。Base64 无密钥，等于明文传输。要加密请用 AES 等真正的加密算法。</p></details></div>
-</div>
-<div class="card" style="margin-top:26px">
-  <b>其他工具</b>
-  <div class="grid" style="margin-top:10px">
-    <a class="tool-card" href="/tools/json.html"><b><em>🧩</em>JSON 格式化 / 校验</b><span>粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="tool-card" href="/tools/timestamp.html"><b><em>⏱</em>时间戳转换</b><span>秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="tool-card" href="/tools/case.html"><b><em>🔤</em>命名风格转换</b><span>camelCase / snake_case / kebab-case 一次转好</span></a><a class="tool-card" href="/tools/color.html"><b><em>🎨</em>颜色格式转换</b><span>HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="tool-card" href="/tools/csvjson.html"><b><em>📊</em>CSV ↔ JSON</b><span>Excel 复制出来的表格，直接变 JSON</span></a><a class="tool-card" href="/tools/regex.html"><b><em>🔍</em>正则表达式测试</b><span>边写边看匹配位置和分组，不必来回改代码</span></a>
-  </div>
-</div>
+</ul></div><div class="faq"><details><summary>Base64 会让体积变大多少？</summary><p>约 33%。因为 3 个字节变成 4 个字符。</p></details><details><summary>为什么解码时报「不是合法的 Base64」？</summary><p>常见原因：尾部 `=` 被截断、混入了换行以外的空白、用了 URL-safe 的 `-` `_` 而工具按标准表解析。</p></details><details><summary>能用来加密吗？</summary><p>不能。Base64 无密钥，等于明文传输。要加密请用 AES 等真正的加密算法。</p></details></div><div class="sech"><span>其他工具 / TOOLS</span><i></i><span>6</span></div><div class="cells cells--2"><a class="cell" href="/tools/json.html"><span class="n" aria-hidden="true">01</span><b>JSON 格式化 / 校验</b><span class="d">粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="cell" href="/tools/timestamp.html"><span class="n" aria-hidden="true">02</span><b>时间戳转换</b><span class="d">秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="cell" href="/tools/case.html"><span class="n" aria-hidden="true">04</span><b>命名风格转换</b><span class="d">camelCase / snake_case / kebab-case 一次转好</span></a><a class="cell" href="/tools/color.html"><span class="n" aria-hidden="true">05</span><b>颜色格式转换</b><span class="d">HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="cell" href="/tools/csvjson.html"><span class="n" aria-hidden="true">06</span><b>CSV ↔ JSON</b><span class="d">Excel 复制出来的表格，直接变 JSON</span></a><a class="cell" href="/tools/regex.html"><span class="n" aria-hidden="true">07</span><b>正则表达式测试</b><span class="d">边写边看匹配位置和分组，不必来回改代码</span></a></div></div></div>
   </div>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div>© <span id="year">2026</span> 顺手工具箱　·　不用登录、不上传服务器，浏览器里直接算完</div>
+    <div class="fname">顺手<i>工具箱</i></div>
+    <div>© <span id="year">2026</span>　不用登录、不上传服务器，浏览器里直接算完</div>
     <nav>
       <a href="/about.html">关于</a>
       <a href="/contact.html">联系</a>
@@ -75,6 +61,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=f5d607a0"></script>
+<script src="/assets/tools.js?v=604a32bb"></script>
 </body>
 </html>

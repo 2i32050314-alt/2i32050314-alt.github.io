@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>图片转拼豆图纸 - 顺手工具箱</title>
 <meta name="description" content="一张图变成带色号的拼豆图纸，按 5mm 网格 1:1 打印 不用登录、不上传服务器，浏览器里直接算完">
-<link rel="stylesheet" href="/assets/style.css?v=f5d607a0">
+<link rel="stylesheet" href="/assets/style.css?v=604a32bb">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 
-<script src="/assets/pindou-palettes.js?v=f5d607a0"></script>
-<script src="/assets/pindou.js?v=f5d607a0"></script>
+<script src="/assets/pindou-palettes.js?v=604a32bb"></script>
+<script src="/assets/pindou.js?v=604a32bb"></script>
 </head>
 <body data-tool="pindou">
 <header class="site-header">
@@ -20,11 +20,7 @@
 </header>
 <main>
   <div class="wrap">
-<div class="crumb"><a href="/index.html">首页</a> / <a href="/tools/index.html">全部工具</a> / 图片转拼豆图纸</div>
-<h1>🫘 图片转拼豆图纸</h1>
-<p class="lead">一张图变成带色号的拼豆图纸，按 5mm 网格 1:1 打印</p>
-<div class="panel" style="margin:14px 0">
-
+<div class="page page--wide"><div class="rule"></div><div class="mast"><div class="mtext"><div class="kicker"><span>PINDOU TOOL</span><i></i><span>图片</span></div><h1 class="ptitle"><b>拼豆</b><em>图纸</em></h1><p class="rlead">一张图变成带色号的拼豆图纸，按 5mm 网格 1:1 打印</p></div><dl class="specs"><div><dt>处理</dt><dd>本机浏览器</dd></div><div><dt>上传</dt><dd>无</dd></div><div><dt>色板</dt><dd>15 套</dd></div></dl><div class="mnum" aria-hidden="true">12</div></div><div class="stage">
 <div class="pd">
   <div class="pd-side">
     <div class="dropzone pd-drop" id="pd-drop" role="button" tabindex="0" aria-label="选择或拖入图片">
@@ -68,7 +64,7 @@
     <p class="hint" id="pd-msg"></p>
   </div>
   <div class="pd-main">
-    <div class="pd-canvas-wrap"><canvas id="pd-canvas"></canvas></div>
+    <div class="pd-canvas-wrap"><canvas id="pd-canvas"></canvas><div class="pd-empty" aria-hidden="true">选一张图，点「生成图纸」，这里出图纸</div></div>
     <p class="hint" id="pd-hover"></p>
     <div class="stats">
       <div class="stat"><b id="pd-s-beads">—</b><span>用豆（颗）</span></div>
@@ -87,12 +83,9 @@
     <div class="pd-legend" id="pd-legend"></div>
   </div>
 </div>
-
-</div>
-<div class="doc">
-<h2>它是干什么的</h2>
+</div></div><div class="page page--note"><div class="rail"><div class="kicker"><span>NOTES</span><i></i><span>说明</span></div><ul class="toc"><li><a href="#h1">它是干什么的</a></li><li><a href="#h2">用法</a></li><li><a href="#h3">预览怎么看</a></li><li><a href="#h4">几个实际的坑</a></li><li><a href="#h5">接下来会加什么</a></li><li><a href="#h6">为什么这页没有「一键下单买豆」</a></li><li><a href="#h7">数据来源</a></li></ul></div><div class="stage stage--doc"><div class="doc"><h2 id="h1">它是干什么的</h2>
 <p>把一张图（照片、logo、表情包、截图都行）变成一张拼豆图纸：每一格是什么颜色、这个颜色对应哪个色号、一共要多少颗、要几块 29×29 的板。出来的 PDF 可以直接打印，铺在桌上照着摆。</p>
-<h2>用法</h2>
+<h2 id="h2">用法</h2>
 <ol>
 <li>拖一张图进去，或者点那个框选图。</li>
 <li>选色板。有 291 色就选 291；只有一盒 48 色就选 48 色套装，图纸不会给你买不到的颜色。</li>
@@ -102,7 +95,7 @@
 <li>点「生成图纸」。上面出预览，中间是用量，下面是色号清单。</li>
 <li>「下载打印用 PDF」拿到可以打印的图纸；「下载预览图」拿到一张 PNG，发手机上看；「导出用量清单」拿到 CSV，直接拿去算要买多少包。</li>
 </ol>
-<h2>预览怎么看</h2>
+<h2 id="h3">预览怎么看</h2>
 <p>每一小格就是一颗豆，画布上深一点的那条线是板的分界——越过那条线就要换一块板。鼠标悬停在某一格上，底下会告诉你这是第几行第几列、什么色号、这个颜色全图一共几颗。</p>
 <p>几个数字的意思：</p>
 <ul>
@@ -110,7 +103,7 @@
 <li><strong>用豆</strong>：包括所有非空格子。空的地方是背景，不用摆。</li>
 <li><strong>预计摆豆</strong>：按每颗 1.7 秒估的，只是给你个心理准备。真摆起来还得分色、找位置，第一次做通常会慢一倍。</li>
 </ul>
-<h2>几个实际的坑</h2>
+<h2 id="h4">几个实际的坑</h2>
 <ul>
 <li><strong>照片不如插画</strong>。人像和风景照能做，但 29 列的格子里塞不下细节，出来常常是一团糊。扁平插画、logo、像素图、表情包效果最好——本来就色块分明。</li>
 <li><strong>带细字的海报基本做不了</strong>。海报、公众号长图、界面截图里的字通常只有一两个像素宽，落到 29 列或 58 列的格子里连一格都占不满，出来就是一片断断续续的白点。这类图想要个形状，就切到「线稿（单色）」——它只看轮廓不看颜色，断掉的笔画能连起来；再不然把宽度拉到 100 列。</li>
@@ -120,31 +113,24 @@
 <li><strong>大图会慢一点</strong>。四千万像素的原图，浏览器要先缩到长边 1400 再算，还是会顿一两秒。先自己压一下更省事。</li>
 <li><strong>色号是数据，不是厂家承诺</strong>。色板数据来自公开的社区整理，MARD 官方没有公开的 RGB 对照表，同色号不同批次也可能有细微差别。摆之前建议拿实物比一下。</li>
 </ul>
-<h2>接下来会加什么</h2>
+<h2 id="h5">接下来会加什么</h2>
 <p>三件事在排期里，还没做：</p>
 <ul>
 <li><strong>按手上的色出图</strong>：把你有的色号勾出来，图纸只在这批颜色里选，不会出现一盒买不到的色。</li>
 <li><strong>缺色替代</strong>：某一格点开能直接换色，旁边给几个最接近的替代色，标出 ΔE 差多少（数越小越像，2 以内基本分不出）。</li>
 <li><strong>施工难度评分</strong>：把孤立豆比例、板数、换色次数合起来给一个分，一眼看出这张图是两小时还是三天。</li>
 </ul>
-<h2>为什么这页没有「一键下单买豆」</h2>
+<h2 id="h6">为什么这页没有「一键下单买豆」</h2>
 <p>因为它不做电商，也不收任何人的钱。这里是算出你需要什么，买不买、在哪买，你自己定。</p>
-<h2>数据来源</h2>
+<h2 id="h7">数据来源</h2>
 <p>色板数据来自 MakeBead 的 craft-color-codes 项目（CC BY 4.0），Perler / Hama / Artkal / Nabbi 的数值参考 maxcleme/beadcolors（MIT）。按许可要求，这里保留署名：</p>
-<p>Color data: craft-color-codes by MakeBead (https://makebead.com), CC BY 4.0</p>
-<div class="faq"><details><summary>图片会被上传吗？</summary><p>不会。读图、抠背景、配到色板、画图纸、出 PDF 全在浏览器里完成，图片一个字节都不会发出去。断网也能用，拔了网线试一次就知道。</p></details><details><summary>出来的颜色和我手上那盒豆对得上吗？</summary><p>看色板选得对不对。默认是 MARD 221 色，也是国内卖得最多的一套；如果你买的是 291 色，就在下拉里切成 291，或者直接用「24 / 48 / 72 色套装」，它只会在那盒豆的颜色里挑，不会给你一个买不到的颜色。别的牌子（Artkal、Perler、Hama、Nabbi）也有对应色板，但不同牌子的同色号并不完全等价。</p></details><details><summary>打印出来尺寸对得上吗？</summary><p>PDF 是按 5 mm 网格 1:1 排的，A4 竖版一行最多 38 格。打印时务必选「实际大小 / 100%」，不要选「适合页面」——缩放一下，豆子就摆不齐了。每页底下有一条 50 mm 校准条，打印完先用尺子量它，量出来是 50 mm 再开始摆。</p></details></div>
-</div>
-<div class="card" style="margin-top:26px">
-  <b>其他工具</b>
-  <div class="grid" style="margin-top:10px">
-    <a class="tool-card" href="/tools/json.html"><b><em>🧩</em>JSON 格式化 / 校验</b><span>粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="tool-card" href="/tools/timestamp.html"><b><em>⏱</em>时间戳转换</b><span>秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="tool-card" href="/tools/base64.html"><b><em>🔐</em>Base64 / URL 编解码</b><span>中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="tool-card" href="/tools/case.html"><b><em>🔤</em>命名风格转换</b><span>camelCase / snake_case / kebab-case 一次转好</span></a><a class="tool-card" href="/tools/color.html"><b><em>🎨</em>颜色格式转换</b><span>HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="tool-card" href="/tools/csvjson.html"><b><em>📊</em>CSV ↔ JSON</b><span>Excel 复制出来的表格，直接变 JSON</span></a>
-  </div>
-</div>
+<p>Color data: craft-color-codes by MakeBead (https://makebead.com), CC BY 4.0</p></div><div class="faq"><details><summary>图片会被上传吗？</summary><p>不会。读图、抠背景、配到色板、画图纸、出 PDF 全在浏览器里完成，图片一个字节都不会发出去。断网也能用，拔了网线试一次就知道。</p></details><details><summary>出来的颜色和我手上那盒豆对得上吗？</summary><p>看色板选得对不对。默认是 MARD 221 色，也是国内卖得最多的一套；如果你买的是 291 色，就在下拉里切成 291，或者直接用「24 / 48 / 72 色套装」，它只会在那盒豆的颜色里挑，不会给你一个买不到的颜色。别的牌子（Artkal、Perler、Hama、Nabbi）也有对应色板，但不同牌子的同色号并不完全等价。</p></details><details><summary>打印出来尺寸对得上吗？</summary><p>PDF 是按 5 mm 网格 1:1 排的，A4 竖版一行最多 38 格。打印时务必选「实际大小 / 100%」，不要选「适合页面」——缩放一下，豆子就摆不齐了。每页底下有一条 50 mm 校准条，打印完先用尺子量它，量出来是 50 mm 再开始摆。</p></details></div><div class="sech"><span>其他工具 / TOOLS</span><i></i><span>6</span></div><div class="cells cells--2"><a class="cell" href="/tools/json.html"><span class="n" aria-hidden="true">01</span><b>JSON 格式化 / 校验</b><span class="d">粘贴一段 JSON，立刻看出哪里多了一个逗号</span></a><a class="cell" href="/tools/timestamp.html"><span class="n" aria-hidden="true">02</span><b>时间戳转换</b><span class="d">秒 / 毫秒 / 日期互转，顺手给出「几天前」</span></a><a class="cell" href="/tools/base64.html"><span class="n" aria-hidden="true">03</span><b>Base64 / URL 编解码</b><span class="d">中文不会乱码的 Base64，一并处理 URL 参数</span></a><a class="cell" href="/tools/case.html"><span class="n" aria-hidden="true">04</span><b>命名风格转换</b><span class="d">camelCase / snake_case / kebab-case 一次转好</span></a><a class="cell" href="/tools/color.html"><span class="n" aria-hidden="true">05</span><b>颜色格式转换</b><span class="d">HEX / RGB / HSL 互转，顺带算文字可读性</span></a><a class="cell" href="/tools/csvjson.html"><span class="n" aria-hidden="true">06</span><b>CSV ↔ JSON</b><span class="d">Excel 复制出来的表格，直接变 JSON</span></a></div></div></div>
   </div>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div>© <span id="year">2026</span> 顺手工具箱　·　不用登录、不上传服务器，浏览器里直接算完</div>
+    <div class="fname">顺手<i>工具箱</i></div>
+    <div>© <span id="year">2026</span>　不用登录、不上传服务器，浏览器里直接算完</div>
     <nav>
       <a href="/about.html">关于</a>
       <a href="/contact.html">联系</a>
@@ -153,6 +139,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=f5d607a0"></script>
+<script src="/assets/tools.js?v=604a32bb"></script>
 </body>
 </html>
