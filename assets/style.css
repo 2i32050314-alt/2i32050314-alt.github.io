@@ -44,6 +44,8 @@ main{padding:26px 0 60px;min-height:60vh}
 h1{font-size:28px;line-height:1.35;margin:6px 0 10px;letter-spacing:-.2px}
 h2{font-size:20px;margin:34px 0 12px;letter-spacing:-.1px}
 h3{font-size:16.5px;margin:22px 0 8px}
+h1,h2,.tool-card span,.posts a b{text-wrap:balance}
+.lead{text-wrap:pretty}
 p{margin:10px 0}
 .lead{color:var(--ink2);font-size:16px;margin:0 0 18px}
 .crumb{font-size:13.5px;color:var(--ink3);margin-bottom:6px}
@@ -118,6 +120,7 @@ pre.out{
 /* ---------- 文章列表 ---------- */
 .posts{list-style:none;padding:0;margin:16px 0}
 .posts li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.posts a{display:block;text-wrap:balance}
 .posts a b{font-size:15.5px}
 .posts time,.posts .meta{color:var(--ink3);font-size:12.5px;display:block;margin-top:3px}
 .posts p{margin:6px 0 0;font-size:14px;color:var(--ink2)}
