@@ -559,7 +559,8 @@
         nameInput = $("pdf-name"), mergeBtn = $("pdf-merge"), clearBtn = $("pdf-clear"), dl = $("pdf-dl"),
         heroEl = $("pdf-hero"), workEl = $("pdf-work");
     var pvEl = $("pdf-preview"), pvBody = $("pdf-pv-body"), pvCanvas = $("pdf-pv-canvas"),
-        pvTitle = $("pdf-pv-title"), pvMeta = $("pdf-pv-meta"), pvKeep = $("pdf-pv-keep"),
+        pvTitle = $("pdf-pv-title"), pvMeta = $("pdf-pv-meta"), pvTear = $("pdf-pv-tear"),
+        pvBack = $("pdf-pv-back"), pvFwd = $("pdf-pv-fwd"),
         pvMove = $("pdf-pv-move"), pvPrev = $("pdf-pv-prev"), pvNext = $("pdf-pv-next"),
         pvClose = $("pdf-pv-close"), pvScrim = $("pdf-pv-scrim");
 
@@ -569,6 +570,12 @@
     var dragging = null;        // 正在拖的东西 {kind:"file"|"page", ...}
     var pv = null;              // 预览状态 {item,index,renderTask}
     var merging = false;
+    var touchDrag = null;        // 手指长按后拖动的页面
+    var touchEndAt = 0;          // 刚松手那一下不算点按
+
+    function coarse() {
+      try { return window.matchMedia("(pointer: coarse)").matches; } catch (e) { return false; }
+    }
 
     if (pdfjs && pdfjs.GlobalWorkerOptions && !pdfjs.GlobalWorkerOptions.workerSrc) {
       pdfjs.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdfjs/pdf.worker.min.js";
@@ -669,7 +676,7 @@
 
         var head = document.createElement("div");
         head.className = "pdf-card-head";
-        head.draggable = true;
+        head.draggable = !coarse();
 
         var grip = document.createElement("span");
         grip.className = "pdf-grip";
@@ -825,7 +832,7 @@
           var thumb = document.createElement("button");
           thumb.type = "button";
           thumb.className = "pdf-thumb";
-          thumb.draggable = true;
+          thumb.draggable = !coarse();
           thumb.title = pageTitle(it, ref, slot);
           thumb.setAttribute("data-page", ref.id);
           var cv = document.createElement("canvas");
@@ -837,7 +844,8 @@
           thumb.appendChild(tag);
 
           thumb.addEventListener("click", function () {
-            if (thumb.classList.contains("dragging")) return;
+            if (thumb.classList.contains("dragging") || touchDrag) return;
+            if (Date.now() - touchEndAt < 320) return;
             openPv(it, slot);
           });
           bindThumbDrag(thumb, it, ref);
@@ -854,7 +862,9 @@
 
     /* ---------- 缩略图拖动：换位置、跨文件并页 ---------- */
     function bindThumbDrag(thumb, it, ref) {
+      bindTouchHold(thumb, it, ref);
       thumb.addEventListener("dragstart", function (e) {
+        if (touchDrag || coarse()) { e.preventDefault(); return; }
         dragging = { kind: "page", item: it, ref: ref };
         thumb.classList.add("dragging");
         try { e.dataTransfer.setData("text/plain", "page:" + ref.id); e.dataTransfer.effectAllowed = "move"; } catch (err) {}
@@ -890,6 +900,129 @@
         updateRowInfo(it);
       });
     }
+
+    /* ---------- 手指拖动：长按缩略图，拖到别的位置或别的文件 ---------- */
+    function thumbRefFromEl(el) {
+      var id = +el.getAttribute("data-page");
+      for (var i = 0; i < items.length; i++) {
+        for (var j = 0; j < items[i].pages.length; j++) {
+          if (items[i].pages[j].id === id) return { item: items[i], ref: items[i].pages[j], index: j };
+        }
+      }
+      return null;
+    }
+
+    function clearTouchMarks() {
+      var els = listEl.querySelectorAll(".over");
+      for (var i = 0; i < els.length; i++) els[i].classList.remove("over");
+    }
+
+    function beginTouchDrag(thumb, it, ref, x, y, pointerId) {
+      var rect = thumb.getBoundingClientRect();
+      var ghost = document.createElement("div");
+      ghost.className = "pdf-thumb";
+      ghost.style.cssText = "position:fixed;pointer-events:none;z-index:200;opacity:.92;border-radius:8px;" +
+        "left:" + rect.left + "px;top:" + rect.top + "px;width:" + rect.width + "px;" +
+        "box-shadow:0 12px 26px rgba(16,20,30,.3);transform:scale(1.06);background:#fff;overflow:hidden";
+      var cv = thumb.querySelector("canvas");
+      if (cv) {
+        var c2 = document.createElement("canvas");
+        c2.width = cv.width; c2.height = cv.height;
+        c2.style.cssText = "width:100%;height:auto;display:block";
+        try { c2.getContext("2d").drawImage(cv, 0, 0); } catch (e) {}
+        ghost.appendChild(c2);
+      }
+      document.body.appendChild(ghost);
+      thumb.classList.add("touch-drag");
+      touchDrag = { item: it, ref: ref, thumb: thumb, ghost: ghost, ox: x - rect.left, oy: y - rect.top, target: null };
+      try { thumb.setPointerCapture(pointerId); } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    }
+
+    function moveTouchDrag(e) {
+      if (!touchDrag) return;
+      touchDrag.ghost.style.left = (e.clientX - touchDrag.ox) + "px";
+      touchDrag.ghost.style.top = (e.clientY - touchDrag.oy) + "px";
+      clearTouchMarks();
+      var el = document.elementFromPoint(e.clientX, e.clientY), n = el, tgt = null;
+      while (n && n !== document.body) {
+        if (n.classList && n.classList.contains("pdf-thumb") && n !== touchDrag.thumb) { tgt = n; break; }
+        if (n.classList && (n.classList.contains("pdf-thumbs") || n.classList.contains("pdf-card"))) { tgt = n; break; }
+        n = n.parentNode;
+      }
+      if (tgt) tgt.classList.add("over");
+      touchDrag.target = tgt;
+      var box = el && el.closest ? el.closest(".pdf-thumbs") : null;
+      if (box) {
+        var br = box.getBoundingClientRect();
+        if (e.clientX < br.left + 46) box.scrollLeft -= 12;
+        else if (e.clientX > br.right - 46) box.scrollLeft += 12;
+      }
+    }
+
+    function endTouchDrag() {
+      if (!touchDrag) return;
+      var d = touchDrag, el = d.target;
+      touchDrag = null;
+      touchEndAt = Date.now();
+      if (d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+      d.thumb.classList.remove("touch-drag");
+      clearTouchMarks();
+      if (!el) return;
+      if (el.classList.contains("pdf-thumb")) {
+        var t = thumbRefFromEl(el);
+        if (!t) return;
+        if (t.item === d.item) {
+          var from = t.item.pages.indexOf(d.ref);
+          if (from < 0 || from === t.index) return;
+          t.item.pages.splice(from, 1);
+          t.item.pages.splice(t.index, 0, d.ref);
+          repaintThumbs(t.item);
+          updateRowInfo(t.item);
+        } else {
+          movePageTo(d.ref, t.item, t.index, d.item);
+        }
+      } else if (el.classList.contains("pdf-thumbs")) {
+        var owner = findItem(+el.getAttribute("data-owner"));
+        if (owner && owner !== d.item) movePageTo(d.ref, owner, -1, d.item);
+      } else if (el.classList.contains("pdf-card")) {
+        var o2 = findItem(+el.getAttribute("data-id"));
+        if (o2 && o2 !== d.item) movePageTo(d.ref, o2, -1, d.item);
+      }
+    }
+
+    function cancelTouchDrag() {
+      if (!touchDrag) return;
+      var d = touchDrag;
+      touchDrag = null;
+      if (d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+      d.thumb.classList.remove("touch-drag");
+      clearTouchMarks();
+    }
+
+    function bindTouchHold(thumb, it, ref) {
+      var timer = null, sx = 0, sy = 0;
+      function stop() { if (timer) { clearTimeout(timer); timer = null; } }
+      thumb.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse") return;
+        stop();
+        sx = e.clientX; sy = e.clientY;
+        timer = setTimeout(function () {
+          timer = null;
+          beginTouchDrag(thumb, it, ref, sx, sy, e.pointerId);
+        }, 220);
+      });
+      thumb.addEventListener("pointermove", function (e) {
+        if (!timer) return;
+        if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) stop();
+      });
+      ["pointerup", "pointercancel", "pointerout"].forEach(function (ev) { thumb.addEventListener(ev, stop); });
+    }
+
+    document.addEventListener("pointermove", function (e) { if (touchDrag) moveTouchDrag(e); }, { passive: true });
+    document.addEventListener("touchmove", function (e) { if (touchDrag) e.preventDefault(); }, { passive: false });
+    document.addEventListener("pointerup", function () { if (touchDrag) endTouchDrag(); });
+    document.addEventListener("pointercancel", function () { if (touchDrag) cancelTouchDrag(); });
 
     function movePageTo(ref, toItem, atIndex, fromItem) {
       var owner = fromItem || findItemByPage(ref);
@@ -931,7 +1064,7 @@
           var thumb = document.createElement("button");
           thumb.type = "button";
           thumb.className = "pdf-thumb";
-          thumb.draggable = true;
+          thumb.draggable = !coarse();
           thumb.title = "第 " + (ref.src + 1) + " 页　·　点一下看大图";
           thumb.setAttribute("data-page", ref.id);
           var cv = document.createElement("canvas");
@@ -941,7 +1074,10 @@
           tag.textContent = ref.src + 1;
           thumb.appendChild(cv); thumb.appendChild(tag);
           if (!ref.on) thumb.classList.add("off");
-          thumb.addEventListener("click", function () { openPv(it, slot); });
+          thumb.addEventListener("click", function () {
+            if (touchDrag || Date.now() - touchEndAt < 320) return;
+            openPv(it, slot);
+          });
           bindThumbDrag(thumb, it, ref);
           bindPageDrop(thumb, it, ref);
           box.appendChild(thumb);
@@ -995,9 +1131,11 @@
       pvTitle.textContent = from === it ? it.name : (from.name + "（这一页在「" + it.name + "」里）");
       pvTitle.title = pvTitle.textContent;
       pvMeta.textContent = "第 " + (pv.index + 1) + " / " + it.pages.length + " 页" + (on ? "" : "　·　已撕掉");
-      pvKeep.checked = on;
+      setTearLabel(on);
       pvPrev.disabled = pv.index <= 0;
       pvNext.disabled = pv.index >= it.pages.length - 1;
+      if (pvBack) pvBack.disabled = pv.index <= 0;
+      if (pvFwd) pvFwd.disabled = pv.index >= it.pages.length - 1;
     }
 
     function refreshPvMove() {
@@ -1067,8 +1205,26 @@
         if (th) th.classList.toggle("off", !ref.on);
       }
       if (pvCanvas) pvCanvas.classList.toggle("off", !ref.on);
-      pvKeep.checked = ref.on;
+      setTearLabel(ref.on);
       updateRowInfo(it);
+    }
+
+    function setTearLabel(on) {
+      if (!pvTear) return;
+      pvTear.textContent = on ? "撕掉这一页" : "恢复这一页";
+      pvTear.classList.toggle("restore", !on);
+    }
+
+    /* 同一文件里把这一页往前/往后挪一位 */
+    function movePvPage(d) {
+      if (!pv) return;
+      var it = pv.item, i = pv.index, j = i + d;
+      if (i < 0 || j < 0 || j >= it.pages.length) return;
+      var tmp = it.pages[i]; it.pages[i] = it.pages[j]; it.pages[j] = tmp;
+      pv.index = j;
+      repaintThumbs(it);
+      updateRowInfo(it);
+      drawPv();
     }
 
     function togglePvKeep() {
@@ -1193,14 +1349,9 @@
     if (pvScrim) pvScrim.addEventListener("click", closePv);
     if (pvPrev) pvPrev.addEventListener("click", function () { stepPv(-1); });
     if (pvNext) pvNext.addEventListener("click", function () { stepPv(1); });
-    if (pvKeep) pvKeep.addEventListener("change", function () {
-      if (!pv) return;
-      var ref = pv.item.pages[pv.index];
-      if (!ref) return;
-      ref.on = pvKeep.checked;
-      syncPageVisual(ref, pv.item);
-      updatePvMeta();
-    });
+    if (pvTear) pvTear.addEventListener("click", function () { togglePvKeep(); });
+    if (pvBack) pvBack.addEventListener("click", function () { movePvPage(-1); });
+    if (pvFwd) pvFwd.addEventListener("click", function () { movePvPage(1); });
     if (pvMove) pvMove.addEventListener("change", function () {
       if (!pv || !pvMove.value) return;
       var target = findItem(+pvMove.value);
