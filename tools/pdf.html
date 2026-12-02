@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF订书机 - 顺手工具箱</title>
 <meta name="description" content="把几个 PDF 拼成一个，顺序随便拖，不要的页随手撕掉 不用登录、不上传服务器，浏览器里直接算完">
-<link rel="stylesheet" href="/assets/style.css?v=ed0cc612">
+<link rel="stylesheet" href="/assets/style.css?v=21123db0">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 
 <script src="/assets/vendor/pdf-lib.min.js"></script>
@@ -37,14 +37,35 @@
 <input type="text" id="pdf-name" value="顺手工具箱-合并.pdf" style="display:none">
 <span id="pdf-sum" style="display:none"></span>
 <div class="pdf-work" id="pdf-work" style="display:none">
-  <div id="pdf-list"></div>
+  <div class="pdf-files" id="pdf-list"></div>
   <div class="pdf-go">
     <button id="pdf-merge">装订成一个 PDF</button>
-    <button class="ghost sm" id="pdf-clear">清空</button>
+    <button class="ghost" id="pdf-clear">清空</button>
     <a id="pdf-dl" class="ghost" style="display:none">下载结果</a>
   </div>
   <p class="hint" id="pdf-msg"></p>
   <pre class="out" id="pdf-out" style="display:none"></pre>
+</div>
+<div class="pdf-preview" id="pdf-preview" aria-hidden="true">
+  <div class="pdf-pv-scrim" id="pdf-pv-scrim"></div>
+  <div class="pdf-pv-panel" role="dialog" aria-modal="true" aria-label="页面预览">
+    <div class="pdf-pv-head">
+      <b id="pdf-pv-title">预览</b>
+      <span id="pdf-pv-meta"></span>
+      <button class="icon-btn" id="pdf-pv-close" type="button" title="关闭（Esc）">✕</button>
+    </div>
+    <div class="pdf-pv-body" id="pdf-pv-body">
+      <button class="pdf-pv-nav prev" id="pdf-pv-prev" type="button" title="上一页（←）">‹</button>
+      <canvas id="pdf-pv-canvas"></canvas>
+      <div class="pdf-pv-empty">这一页已经撕掉了</div>
+      <button class="pdf-pv-nav next" id="pdf-pv-next" type="button" title="下一页（→）">›</button>
+    </div>
+    <div class="pdf-pv-foot">
+      <label><input type="checkbox" id="pdf-pv-keep"> 保留这一页</label>
+      <select id="pdf-pv-move" title="把这一页移到别的文件"><option value="">移到其他文件…</option></select>
+      <span class="hint">← → 翻页 · 空格 撕掉 / 恢复</span>
+    </div>
+  </div>
 </div>
 
 </div>
@@ -55,14 +76,16 @@
 <ol>
 <li>把 PDF 拖进中间那个框，或者点一下框挑文件，一次可以选好几个。</li>
 <li>按住文件名左边那个 ⠿ 上下拖，排好先后顺序。顺序就是装订后的顺序。</li>
-<li>点文件名右边的 ▦ 能看到每一页的缩略图，点一下某页就是撕掉，再点一下是恢复。</li>
+<li>点文件名右边的 ▦ 展开这一份的每页缩略图。点任意一张，右边会开一个大窗口，能看清单页内容，用 ‹ › 或者键盘 ← → 翻上一页下一页。</li>
+<li>大窗口里按空格（或者取消勾选「保留这一页」）就是撕掉这页，再按一次恢复。Esc 关掉大窗口。</li>
+<li>想把一个文件的某页挪到另一个文件里：直接把那张缩略图拖到另一份文件上，落在哪一张前面就插在哪一张前面。文件名和缩略图的位置都能拖，拖错了撤不掉，重新拖回去就行。</li>
 <li>点「装订成一个 PDF」。下载的文件默认叫「顺手工具箱-合并.pdf」，想换名字就在浏览器下载时改。</li>
 </ol>
 <h2>几个实际的坑</h2>
 <ul>
 <li><strong>加密的 PDF 打不开</strong>。有打开密码，或者设了「禁止复制/打印」权限的文件，装订会报错。用阅读器另存一份（另存通常会去掉限制），再来装订。</li>
 <li><strong>撕页是按页面整体撕的</strong>，不是裁切。想只保留某一页的左半边，那是另一个工具的事。</li>
-<li><strong>装订不会重排单份文件内部的页序</strong>。单份文件里想调页，先在原文件里调，或者把它拆成两份再加进来。</li>
+<li><strong>跨文件拖页会改变归属</strong>。拖过去的那一页从此算目标文件的了；原文件页全被拖走会自己消失。装订按屏幕上从上到下、从左到右的顺序出页。</li>
 <li><strong>中文文件名没问题</strong>，下载时会原样保存。</li>
 </ul>
 <h2>和「在线合并」网站的区别</h2>
@@ -90,6 +113,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=ed0cc612"></script>
+<script src="/assets/tools.js?v=21123db0"></script>
 </body>
 </html>

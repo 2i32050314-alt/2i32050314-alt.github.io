@@ -137,7 +137,6 @@ pre.out{
 .dropzone em{font-style:normal;font-size:30px;display:block;margin-bottom:6px}
 .dropzone b{display:block;font-size:16px;margin-bottom:4px}
 .dropzone p{margin:0;font-size:13.5px;color:var(--ink3)}
-.dropzone p button{margin:0 2px}
 .pdf-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 0 26px;min-height:46vh}
 .pdf-hero .dropzone{width:100%;max-width:560px;padding:46px 24px;border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(22,24,29,.05)}
 .pdf-hero .dropzone em{font-size:40px;margin-bottom:10px}
@@ -146,16 +145,18 @@ pre.out{
 .pdf-hero .dropzone:focus-visible{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
 .pdf-tip{margin:14px 0 0;font-size:12.5px;color:var(--ink3)}
 .pdf-hero.has-files{min-height:0;padding:4px 0 16px}
-.pdf-hero.has-files .dropzone{width:auto;max-width:none;display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border-radius:12px;background:#fbfcff;box-shadow:none}
+.pdf-hero.has-files .dropzone{width:auto;max-width:none;display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border-radius:12px;background:#fbfcff;box-shadow:none;border-style:dashed}
 .pdf-hero.has-files .dropzone em{font-size:18px;margin:0}
 .pdf-hero.has-files .dropzone b{font-size:14px}
 .pdf-hero.has-files .dropzone p,.pdf-hero.has-files .pdf-tip{display:none}
-.pdf-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:8px 0;flex-wrap:wrap}
-.pdf-item.dragging{opacity:.45;border-color:var(--brand)}
-.pdf-item.over{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.pdf-files{margin:4px 0 0}
+.pdf-card{background:#fff;border:1px solid var(--line);border-radius:12px;margin:9px 0;transition:border-color .15s,box-shadow .15s}
+.pdf-card.dragging{opacity:.45}
+.pdf-card.over{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.pdf-card-head{display:flex;align-items:center;gap:9px;padding:9px 12px}
 .pdf-grip{cursor:grab;color:#aab3c4;font-size:18px;line-height:1;user-select:none;padding:0 2px}
 .pdf-idx{flex:0 0 26px;height:26px;border-radius:8px;background:var(--brand-soft);color:var(--brand-dark);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
-.pdf-meta{flex:1 1 220px;min-width:0}
+.pdf-meta{flex:1 1 200px;min-width:0}
 .pdf-meta b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pdf-meta span{font-size:12.5px;color:var(--ink3)}
 .pdf-acts{display:flex;gap:6px;align-items:center}
@@ -163,17 +164,56 @@ pre.out{
 .icon-btn:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
 .icon-btn.danger:hover{border-color:#d93025;color:#d93025;background:#fdecea}
 .pdf-go{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 8px}
-.pdf-pages{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;padding:10px 0 2px;border-top:1px solid var(--line);margin-top:8px}
-.pdf-thumb{position:relative;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;overflow:hidden;line-height:0;min-height:60px}
+/* 小窗：缩略图条 */
+.pdf-thumbs{display:flex;gap:8px;padding:2px 12px 12px;overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--line);padding-top:10px;align-items:flex-start;scrollbar-width:thin}
+.pdf-thumbs.over{background:var(--brand-soft);border-radius:0 0 12px 12px}
+.pdf-thumb{position:relative;flex:0 0 auto;width:86px;padding:0;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer;overflow:hidden;line-height:0;transition:border-color .12s,transform .12s}
+.pdf-thumb:hover{border-color:var(--brand);transform:translateY(-1px)}
+.pdf-thumb.dragging{opacity:.4}
+.pdf-thumb.over{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
 .pdf-thumb canvas{width:100%;height:auto;display:block}
 .pdf-thumb i{position:absolute;left:4px;bottom:4px;font-style:normal;font-size:11px;line-height:1;padding:2px 5px;border-radius:5px;background:rgba(22,24,29,.72);color:#fff}
-.pdf-thumb.off{opacity:.42}
-.pdf-thumb.off:after{content:"已撕掉";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:rgba(217,48,37,.62)}
+.pdf-thumb.off canvas{opacity:.38}
+.pdf-thumb.off:after{content:"已撕掉";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:#fff;background:rgba(217,48,37,.5)}
 #pdf-msg:empty{display:none}
+
+/* 侧边大窗预览 */
+.pdf-preview{position:fixed;inset:0;z-index:120;display:none}
+.pdf-preview.on{display:block}
+.pdf-pv-scrim{position:absolute;inset:0;background:rgba(16,20,30,.42)}
+.pdf-pv-panel{position:absolute;top:0;right:0;bottom:0;width:min(640px,78vw);max-width:100%;background:#f2f4f8;border-left:1px solid #dfe3ec;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(16,20,30,.14);animation:pvIn .18s ease-out}
+@keyframes pvIn{from{transform:translateX(28px);opacity:.6}to{transform:none;opacity:1}}
+.pdf-pv-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.pdf-pv-head b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+.pdf-pv-head span{font-size:12.5px;color:var(--ink3);white-space:nowrap}
+.pdf-pv-body{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;padding:16px 54px;overflow:auto}
+.pdf-pv-body canvas{max-width:100%;max-height:100%;box-shadow:0 4px 18px rgba(16,20,30,.12)}
+.pdf-pv-body canvas.off{opacity:.35;filter:grayscale(.6)}
+.pdf-pv-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:56px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:rgba(255,255,255,.94);border-radius:10px;color:var(--ink2);font-size:22px;line-height:1;cursor:pointer;padding:0}
+.pdf-pv-nav:hover:not(:disabled){border-color:var(--brand);color:var(--brand);background:#fff}
+.pdf-pv-nav:disabled{opacity:.32;cursor:default}
+.pdf-pv-nav.prev{left:8px}
+.pdf-pv-nav.next{right:8px}
+.pdf-pv-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;background:#fff;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.pdf-pv-foot label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pdf-pv-foot .hint{margin:0;font-size:12.5px}
+.pdf-pv-foot select{width:auto;font-size:13px;padding:5px 8px;border-radius:8px}
+.pdf-pv-empty{position:absolute;font-size:13.5px;color:var(--ink3)}
+.pdf-preview.on .pdf-pv-empty{display:none}
+body.pv-open{overflow:hidden}
 
 /* ---------- 响应式 ---------- */
 @media(max-width:640px){
   h1{font-size:23px}
+  .pdf-pv-panel{width:100%}
+  .pdf-pv-body{padding:12px 44px}
+  .pdf-pv-nav{width:30px;height:46px;font-size:18px}
+  .pdf-thumb{width:72px}
+  .pdf-card-head{padding:9px 10px;gap:7px}
+  .pdf-meta b{font-size:14px}
+  .pdf-meta span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .icon-btn{width:28px;height:28px;font-size:13px}
+  .pdf-idx{flex-basis:24px;height:24px;font-size:12px}
   .site-header .wrap{height:auto;padding-top:9px;padding-bottom:9px;flex-wrap:wrap}
   .nav{margin-left:0;width:100%;overflow-x:auto}
   main{padding:18px 0 44px}

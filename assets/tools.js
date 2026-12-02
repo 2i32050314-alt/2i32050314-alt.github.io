@@ -558,11 +558,17 @@
         sumEl = $("pdf-sum"), outEl = $("pdf-out"), m = $("pdf-msg"),
         nameInput = $("pdf-name"), mergeBtn = $("pdf-merge"), clearBtn = $("pdf-clear"), dl = $("pdf-dl"),
         heroEl = $("pdf-hero"), workEl = $("pdf-work");
+    var pvEl = $("pdf-preview"), pvBody = $("pdf-pv-body"), pvCanvas = $("pdf-pv-canvas"),
+        pvTitle = $("pdf-pv-title"), pvMeta = $("pdf-pv-meta"), pvKeep = $("pdf-pv-keep"),
+        pvMove = $("pdf-pv-move"), pvPrev = $("pdf-pv-prev"), pvNext = $("pdf-pv-next"),
+        pvClose = $("pdf-pv-close"), pvScrim = $("pdf-pv-scrim");
 
-    var items = [];
-    var seq = 0;
+    var items = [];             // [{id,name,size,bytes,doc,rendered,pages:[PageRef],thumbsEl,gridEl}]
+    var seq = 0;                // 文件 id 序号
+    var pseq = 0;               // 页面 id 序号
+    var dragging = null;        // 正在拖的东西 {kind:"file"|"page", ...}
+    var pv = null;              // 预览状态 {item,index,renderTask}
     var merging = false;
-    var dragging = null;
 
     if (pdfjs && pdfjs.GlobalWorkerOptions && !pdfjs.GlobalWorkerOptions.workerSrc) {
       pdfjs.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdfjs/pdf.worker.min.js";
@@ -573,14 +579,24 @@
     }
     function keptCount(it) {
       var n = 0;
-      for (var i = 0; i < it.pages.length; i++) if (it.pages[i]) n++;
+      for (var i = 0; i < it.pages.length; i++) if (it.pages[i].on) n++;
       return n;
     }
     function pageInfo(it) {
-      var k = keptCount(it);
-      var s = "共 " + it.doc.numPages + " 页";
-      if (k !== it.doc.numPages) s += "，保留 " + k + " 页";
+      var k = keptCount(it), all = it.pages.length;
+      var s = "共 " + all + " 页";
+      if (k !== all) s += "，保留 " + k + " 页";
       return s + "　·　" + human(it.size);
+    }
+    function pageTitle(it, ref, slot) {
+      var from = ref.file || it;
+      var s = "第 " + (slot + 1) + " 张";
+      if (from !== it) s += "　·　来自「" + from.name + "」原第 " + (ref.src + 1) + " 页";
+      return s + "　·　点一下看大图";
+    }
+    function findItem(id) {
+      for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
+      return null;
     }
     function updateSummary() {
       var has = items.length > 0;
@@ -588,15 +604,16 @@
       if (heroEl) heroEl.classList.toggle("has-files", has);
       if (!has) { if (sumEl) sumEl.textContent = ""; return; }
       var pages = 0, keep = 0, size = 0;
-      items.forEach(function (it) { pages += it.doc.numPages; keep += keptCount(it); size += it.size; });
+      items.forEach(function (it) { pages += it.pages.length; keep += keptCount(it); size += it.size; });
       if (sumEl) sumEl.textContent = items.length + " 个文件　·　共 " + pages + " 页　·　保留 " + keep + " 页　·　" + human(size);
     }
     function updateRowInfo(it) {
-      var row = listEl.querySelector('.pdf-item[data-id="' + it.id + '"]');
+      var row = listEl.querySelector('.pdf-card[data-id="' + it.id + '"]');
       if (row) {
         var span = row.querySelector(".pdf-meta span");
         if (span) span.textContent = pageInfo(it);
       }
+      if (pv && pv.item === it) updatePvMeta();
       updateSummary();
     }
 
@@ -606,9 +623,7 @@
       if (!arr.length) return;
       if (!pdfjs) { msg(m, "❌ 预览组件没加载出来，刷新页面再试", "bad"); return; }
       var chain = Promise.resolve();
-      arr.forEach(function (f) {
-        chain = chain.then(function () { return addOne(f); });
-      });
+      arr.forEach(function (f) { chain = chain.then(function () { return addOne(f); }); });
       chain.then(updateSummary);
     }
 
@@ -624,8 +639,10 @@
           // pdf.js 会接管传进去的 buffer，所以预览用复印件，原件留给装订
           pdfjs.getDocument({ data: bytes.slice(0) }).promise.then(function (doc) {
             var pages = [];
-            for (var i = 0; i < doc.numPages; i++) pages.push(true);
-            items.push({ id: ++seq, name: f.name, size: f.size, bytes: bytes, doc: doc, pages: pages, pagesEl: null, rendered: false });
+            var item = { id: ++seq, name: f.name, size: f.size, bytes: bytes, doc: doc, pages: pages,
+                         rendered: false, thumbsEl: null, gridEl: null };
+            for (var i = 0; i < doc.numPages; i++) pages.push({ id: ++pseq, src: i, on: true, file: item });
+            items.push(item);
             render(); updateSummary();
             msg(m, "✅ 加入「" + f.name + "」，共 " + doc.numPages + " 页", "ok");
             resolve();
@@ -641,19 +658,22 @@
       });
     }
 
-    /* ---------- 列表 ---------- */
+    /* ---------- 文件卡 + 缩略图 ---------- */
     function render() {
       listEl.innerHTML = "";
       if (!items.length) return;
       items.forEach(function (it, i) {
-        var row = document.createElement("div");
-        row.className = "pdf-item";
-        row.draggable = true;
-        row.setAttribute("data-id", it.id);
+        var card = document.createElement("div");
+        card.className = "pdf-card";
+        card.setAttribute("data-id", it.id);
+
+        var head = document.createElement("div");
+        head.className = "pdf-card-head";
+        head.draggable = true;
 
         var grip = document.createElement("span");
         grip.className = "pdf-grip";
-        grip.title = "按住拖动可以排顺序";
+        grip.title = "按住拖动可以调整文件顺序";
         grip.textContent = "⠿";
 
         var idx = document.createElement("span");
@@ -662,55 +682,58 @@
 
         var meta = document.createElement("div");
         meta.className = "pdf-meta";
-        var b = document.createElement("b"); b.textContent = it.name;
+        var b = document.createElement("b"); b.textContent = it.name; b.title = it.name;
         var sp = document.createElement("span"); sp.textContent = pageInfo(it);
         meta.appendChild(b); meta.appendChild(sp);
 
         var acts = document.createElement("div");
         acts.className = "pdf-acts";
-        acts.appendChild(pdfBtn("▦", "pages", it.pagesEl && it.pagesEl.parentNode ? "收起页面" : "预览并撕页"));
-        acts.appendChild(pdfBtn("↑", "up", "上移"));
-        acts.appendChild(pdfBtn("↓", "down", "下移"));
-        acts.appendChild(pdfBtn("✕", "del", "移除"));
+        acts.appendChild(pdfBtn("▦", "pages", it.thumbsEl && it.thumbsEl.parentNode ? "收起页面" : "展开页面", it.id));
+        acts.appendChild(pdfBtn("↑", "up", "上移这个文件", it.id));
+        acts.appendChild(pdfBtn("↓", "down", "下移这个文件", it.id));
+        acts.appendChild(pdfBtn("✕", "del", "移除这个文件", it.id));
 
-        row.appendChild(grip); row.appendChild(idx); row.appendChild(meta); row.appendChild(acts);
+        head.appendChild(grip); head.appendChild(idx); head.appendChild(meta); head.appendChild(acts);
+        card.appendChild(head);
 
-        if (it.pagesEl && it.pagesEl.parentNode) row.appendChild(it.pagesEl);
-
-        row.addEventListener("dragstart", function (e) {
-          dragging = it;
-          row.classList.add("dragging");
-          try { e.dataTransfer.setData("text/plain", String(it.id)); e.dataTransfer.effectAllowed = "move"; } catch (err) {}
+        head.addEventListener("dragstart", function (e) {
+          if (dragging && dragging.kind === "page") return;
+          dragging = { kind: "file", item: it };
+          card.classList.add("dragging");
+          try { e.dataTransfer.setData("text/plain", "file:" + it.id); e.dataTransfer.effectAllowed = "move"; } catch (err) {}
         });
-        row.addEventListener("dragend", function () {
-          row.classList.remove("dragging");
+        head.addEventListener("dragend", function () {
+          card.classList.remove("dragging");
           dragging = null;
-          var kids = listEl.children;
-          for (var k = 0; k < kids.length; k++) kids[k].classList.remove("over");
+          clearDropMarks();
         });
-        row.addEventListener("dragover", function (e) {
-          if (!dragging || dragging === it) return;
+        card.addEventListener("dragover", function (e) {
+          if (!dragging || dragging.item === it) return;
           e.preventDefault();
-          try { e.dataTransfer.dropEffect = "move"; } catch (err) {}
-          row.classList.add("over");
+          card.classList.add("over");
         });
-        row.addEventListener("dragleave", function () { row.classList.remove("over"); });
-        row.addEventListener("drop", function (e) {
+        card.addEventListener("dragleave", function () { card.classList.remove("over"); });
+        card.addEventListener("drop", function (e) {
+          card.classList.remove("over");
+          if (!dragging || dragging.item === it) return;
           e.preventDefault(); e.stopPropagation();
-          row.classList.remove("over");
-          if (!dragging || dragging === it) return;
-          var from = items.indexOf(dragging), to = items.indexOf(it);
+          if (dragging.kind === "page") {
+            movePageTo(dragging.ref, it, -1, dragging.item);
+            return;
+          }
+          var from = items.indexOf(dragging.item), to = items.indexOf(it);
           if (from < 0 || to < 0) return;
           items.splice(from, 1);
-          items.splice(to, 0, dragging);
+          items.splice(to, 0, dragging.item);
           render(); updateSummary();
         });
 
-        listEl.appendChild(row);
+        if (it.thumbsEl && it.thumbsEl.parentNode) card.appendChild(it.thumbsEl);
+        listEl.appendChild(card);
       });
     }
 
-    function pdfBtn(text, act, title) {
+    function pdfBtn(text, act, title, id) {
       var btn = document.createElement("button");
       btn.className = act === "del" ? "icon-btn danger" : "icon-btn";
       btn.type = "button";
@@ -718,12 +741,9 @@
       if (title) btn.title = title;
       btn.setAttribute("data-act", act);
       btn.addEventListener("click", function () {
-        var row = btn.closest ? btn.closest(".pdf-item") : null;
-        var id = row ? +row.getAttribute("data-id") : 0;
-        var it = null;
-        for (var i = 0; i < items.length; i++) if (items[i].id === id) it = items[i];
+        var it = findItem(id);
         if (!it) return;
-        if (act === "pages") togglePages(it, row);
+        if (act === "pages") togglePages(it);
         else if (act === "del") removeItem(it);
         else moveItem(it, act === "up" ? -1 : 1);
       });
@@ -741,85 +761,89 @@
     function removeItem(it) {
       var i = items.indexOf(it);
       if (i >= 0) items.splice(i, 1);
-      try { if (it.doc) it.doc.destroy(); } catch (e) {}
+      if (pv && pv.item === it) closePv();
+      // 它的页可能已经被拖到别的文件里，那种情况文档还得留着
+      var used = false;
+      items.forEach(function (o) {
+        o.pages.forEach(function (r) { if (r.file === it) used = true; });
+      });
+      if (!used) { try { if (it.doc) it.doc.destroy(); } catch (e) {} }
       render(); updateSummary();
       msg(m, "已移除「" + it.name + "」", "hint");
     }
 
-    /* ---------- 页面预览与撕页 ---------- */
-    function togglePages(it, row) {
-      var btn = row ? row.querySelector('[data-act="pages"]') : null;
-      if (it.pagesEl && it.pagesEl.parentNode) {
-        it.pagesEl.parentNode.removeChild(it.pagesEl);
-        if (btn) { btn.textContent = "▦"; btn.title = "预览并撕页"; }
+    function togglePages(it) {
+      var card = listEl.querySelector('.pdf-card[data-id="' + it.id + '"]');
+      var btn = card ? card.querySelector('[data-act="pages"]') : null;
+      if (it.thumbsEl && it.thumbsEl.parentNode) {
+        it.thumbsEl.parentNode.removeChild(it.thumbsEl);
+        if (btn) btn.title = "展开页面";
         return;
       }
-      if (!it.pagesEl) it.pagesEl = buildPages(it);
-      if (row) row.appendChild(it.pagesEl);
-      if (btn) { btn.textContent = "▦"; btn.title = "收起页面"; }
-      if (!it.rendered) renderThumbs(it);
+      if (!it.thumbsEl) it.thumbsEl = buildThumbs(it);
+      if (card) card.appendChild(it.thumbsEl);
+      if (btn) btn.title = "收起页面";
+      if (!it.rendered) { it.rendered = true; paintThumbs(it); }
     }
 
-    function buildPages(it) {
+    function buildThumbs(it) {
       var box = document.createElement("div");
-      box.className = "pdf-pages";
-      var bar = document.createElement("div");
-      bar.style.cssText = "grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap";
-      var all = document.createElement("button");
-      all.className = "ghost sm"; all.type = "button"; all.textContent = "全部保留";
-      var none = document.createElement("button");
-      none.className = "ghost sm"; none.type = "button"; none.textContent = "全部撕掉";
-      var tip = document.createElement("span");
-      tip.className = "hint"; tip.style.margin = "0"; tip.textContent = "点一下某一页，就是撕掉／恢复";
-      all.addEventListener("click", function () {
-        it.pages = it.pages.map(function () { return true; });
-        refreshThumbs(it); updateRowInfo(it);
+      box.className = "pdf-thumbs";
+      box.setAttribute("data-owner", it.id);
+      it.gridEl = box;
+
+      // 缩略图区也是投放区：把别处的页面拖进来，就并到这个文件里
+      box.addEventListener("dragover", function (e) {
+        if (!dragging || dragging.kind !== "page") return;
+        e.preventDefault(); e.stopPropagation();
+        box.classList.add("over");
       });
-      none.addEventListener("click", function () {
-        it.pages = it.pages.map(function () { return false; });
-        refreshThumbs(it); updateRowInfo(it);
+      box.addEventListener("dragleave", function () { box.classList.remove("over"); });
+      box.addEventListener("drop", function (e) {
+        box.classList.remove("over");
+        if (!dragging || dragging.kind !== "page") return;
+        e.preventDefault(); e.stopPropagation();
+        var ref = dragging.ref;
+        if (ref.item === it) return;
+        movePageTo(ref, it, -1, null);
       });
-      bar.appendChild(all); bar.appendChild(none); bar.appendChild(tip);
-      box.appendChild(bar);
       return box;
     }
 
-    function refreshThumbs(it) {
-      if (!it.pagesEl) return;
-      var thumbs = it.pagesEl.querySelectorAll(".pdf-thumb");
-      for (var i = 0; i < thumbs.length; i++) {
-        if (i < it.pages.length && !it.pages[i]) thumbs[i].classList.add("off");
-        else thumbs[i].classList.remove("off");
-      }
-    }
-
-    function renderThumbs(it) {
-      it.rendered = true;
-      var n = 1;
+    function paintThumbs(it) {
+      var box = it.gridEl;
+      if (!box) return;
+      var n = 0;
       function next() {
-        if (n > it.doc.numPages || !it.pagesEl) return;
-        var num = n++;
-        it.doc.getPage(num).then(function (page) {
+        if (!box || !box.parentNode) return;
+        if (n >= it.pages.length) return;
+        var slot = n++;
+        var ref = it.pages[slot];
+        (ref.file || it).doc.getPage(ref.src + 1).then(function (page) {
           var base = page.getViewport({ scale: 1 });
           var vp = page.getViewport({ scale: 168 / base.width });
           var thumb = document.createElement("button");
           thumb.type = "button";
           thumb.className = "pdf-thumb";
-          thumb.title = "第 " + num + " 页";
+          thumb.draggable = true;
+          thumb.title = pageTitle(it, ref, slot);
+          thumb.setAttribute("data-page", ref.id);
           var cv = document.createElement("canvas");
           cv.width = Math.max(1, Math.floor(vp.width));
           cv.height = Math.max(1, Math.floor(vp.height));
           var tag = document.createElement("i");
-          tag.textContent = num;
+          tag.textContent = slot + 1;
           thumb.appendChild(cv);
           thumb.appendChild(tag);
+
           thumb.addEventListener("click", function () {
-            it.pages[num - 1] = !it.pages[num - 1];
-            thumb.classList.toggle("off", !it.pages[num - 1]);
-            updateRowInfo(it);
+            if (thumb.classList.contains("dragging")) return;
+            openPv(it, slot);
           });
-          it.pagesEl.appendChild(thumb);
-          if (!it.pages[num - 1]) thumb.classList.add("off");
+          bindThumbDrag(thumb, it, ref);
+          bindPageDrop(thumb, it, ref);
+          box.appendChild(thumb);
+          if (!ref.on) thumb.classList.add("off");
           page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise
             .then(function () { page.cleanup(); next(); })
             .catch(function () { next(); });
@@ -828,18 +852,253 @@
       next();
     }
 
+    /* ---------- 缩略图拖动：换位置、跨文件并页 ---------- */
+    function bindThumbDrag(thumb, it, ref) {
+      thumb.addEventListener("dragstart", function (e) {
+        dragging = { kind: "page", item: it, ref: ref };
+        thumb.classList.add("dragging");
+        try { e.dataTransfer.setData("text/plain", "page:" + ref.id); e.dataTransfer.effectAllowed = "move"; } catch (err) {}
+      });
+      thumb.addEventListener("dragend", function () {
+        thumb.classList.remove("dragging");
+        dragging = null;
+        clearDropMarks();
+      });
+    }
+
+    function bindPageDrop(thumb, it, ref) {
+      thumb.addEventListener("dragover", function (e) {
+        if (!dragging || dragging.kind !== "page" || dragging.ref === ref) return;
+        e.preventDefault(); e.stopPropagation();
+        thumb.classList.add("over");
+      });
+      thumb.addEventListener("dragleave", function () { thumb.classList.remove("over"); });
+      thumb.addEventListener("drop", function (e) {
+        thumb.classList.remove("over");
+        if (!dragging || dragging.kind !== "page" || dragging.ref === ref) return;
+        e.preventDefault(); e.stopPropagation();
+        var src = dragging.ref, srcItem = dragging.item;
+        if (srcItem === it) {
+          var from = it.pages.indexOf(src), to = it.pages.indexOf(ref);
+          if (from < 0 || to < 0) return;
+          it.pages.splice(from, 1);
+          it.pages.splice(to, 0, src);
+          repaintThumbs(it);
+        } else {
+          movePageTo(src, it, it.pages.indexOf(ref), srcItem);
+        }
+        updateRowInfo(it);
+      });
+    }
+
+    function movePageTo(ref, toItem, atIndex, fromItem) {
+      var owner = fromItem || findItemByPage(ref);
+      if (!owner || owner === toItem) return;
+      var i = owner.pages.indexOf(ref);
+      if (i < 0) return;
+      owner.pages.splice(i, 1);
+      if (atIndex == null || atIndex < 0) toItem.pages.push(ref);
+      else toItem.pages.splice(atIndex, 0, ref);
+      if (pv && pv.item === toItem) updatePvMeta();
+      repaintThumbs(toItem);
+      if (owner.pages.length === 0) removeItem(owner); else repaintThumbs(owner);
+      updateRowInfo(owner);
+      updateRowInfo(toItem);
+      msg(m, "已把 1 页移到「" + toItem.name + "」", "ok");
+    }
+
+    function findItemByPage(ref) {
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].pages.indexOf(ref) >= 0) return items[i];
+      }
+      return null;
+    }
+
+    function repaintThumbs(it) {
+      if (!it.thumbsEl) return;
+      it.thumbsEl.innerHTML = "";
+      var box = it.thumbsEl;
+      if (!box.parentNode) return;
+      var n = 0;
+      function next() {
+        if (!box.parentNode) return;
+        if (n >= it.pages.length) return;
+        var slot = n++;
+        var ref = it.pages[slot];
+        (ref.file || it).doc.getPage(ref.src + 1).then(function (page) {
+          var base = page.getViewport({ scale: 1 });
+          var vp = page.getViewport({ scale: 168 / base.width });
+          var thumb = document.createElement("button");
+          thumb.type = "button";
+          thumb.className = "pdf-thumb";
+          thumb.draggable = true;
+          thumb.title = "第 " + (ref.src + 1) + " 页　·　点一下看大图";
+          thumb.setAttribute("data-page", ref.id);
+          var cv = document.createElement("canvas");
+          cv.width = Math.max(1, Math.floor(vp.width));
+          cv.height = Math.max(1, Math.floor(vp.height));
+          var tag = document.createElement("i");
+          tag.textContent = ref.src + 1;
+          thumb.appendChild(cv); thumb.appendChild(tag);
+          if (!ref.on) thumb.classList.add("off");
+          thumb.addEventListener("click", function () { openPv(it, slot); });
+          bindThumbDrag(thumb, it, ref);
+          bindPageDrop(thumb, it, ref);
+          box.appendChild(thumb);
+          page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise
+            .then(function () { page.cleanup(); next(); })
+            .catch(function () { next(); });
+        }).catch(function () { next(); });
+      }
+      next();
+    }
+
+    function clearDropMarks() {
+      var els = listEl.querySelectorAll(".over,.dragging");
+      for (var i = 0; i < els.length; i++) els[i].classList.remove("over", "dragging");
+    }
+
+    /* ---------- 侧边大窗预览 ---------- */
+    function openPv(it, index) {
+      if (!pvEl) return;
+      pv = { item: it, index: index, task: null };
+      pvEl.classList.add("on");
+      pvEl.setAttribute("aria-hidden", "false");
+      document.body.classList.add("pv-open");
+      refreshPvMove();
+      drawPv();
+    }
+
+    function closePv() {
+      if (pv && pv.task) { try { pv.task.cancel(); } catch (e) {} }
+      pv = null;
+      if (pvEl) { pvEl.classList.remove("on"); pvEl.setAttribute("aria-hidden", "true"); }
+      document.body.classList.remove("pv-open");
+    }
+
+    function stepPv(d) {
+      if (!pv) return;
+      var n = pv.item.pages.length;
+      if (!n) return;
+      var next = pv.index + d;
+      if (next < 0 || next >= n) return;
+      pv.index = next;
+      drawPv();
+    }
+
+    function updatePvMeta() {
+      if (!pv) return;
+      var it = pv.item, ref = it.pages[pv.index];
+      if (!ref) { closePv(); return; }
+      var on = ref.on === true;
+      var from = ref.file || it;
+      pvTitle.textContent = from === it ? it.name : (from.name + "（这一页在「" + it.name + "」里）");
+      pvTitle.title = pvTitle.textContent;
+      pvMeta.textContent = "第 " + (pv.index + 1) + " / " + it.pages.length + " 页" + (on ? "" : "　·　已撕掉");
+      pvKeep.checked = on;
+      pvPrev.disabled = pv.index <= 0;
+      pvNext.disabled = pv.index >= it.pages.length - 1;
+    }
+
+    function refreshPvMove() {
+      if (!pvMove) return;
+      pvMove.innerHTML = '<option value="">移到其他文件…</option>';
+      if (!pv) return;
+      var any = false;
+      items.forEach(function (it) {
+        if (it === pv.item) return;
+        any = true;
+        var o = document.createElement("option");
+        o.value = String(it.id);
+        o.textContent = it.name;
+        pvMove.appendChild(o);
+      });
+      pvMove.parentNode.style.display = any ? "" : "none";
+      pvMove.value = "";
+    }
+
+    function drawPv() {
+      if (!pv || !pvCanvas) return;
+      updatePvMeta();
+      refreshPvMoveIfNeeded();
+      var it = pv.item, ref = it.pages[pv.index];
+      if (!ref) return;
+      if (pv.task) { try { pv.task.cancel(); } catch (e) {} pv.task = null; }
+      pvBody.classList.add("loading");
+      (ref.file || it).doc.getPage(ref.src + 1).then(function (page) {
+        if (!pv || pv.item !== it) { page.cleanup(); return; }
+        var avail = pvBody.clientWidth - 2;
+        var availH = Math.max(320, window.innerHeight * 0.72);
+        var base = page.getViewport({ scale: 1 });
+        var scale = Math.min(avail / base.width, availH / base.height);
+        var vp = page.getViewport({ scale: scale });
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        pvCanvas.width = Math.floor(vp.width * dpr);
+        pvCanvas.height = Math.floor(vp.height * dpr);
+        pvCanvas.style.width = "auto";
+        pvCanvas.style.height = "auto";
+        pvCanvas.style.border = "1px solid #d8dde8";
+        pvCanvas.style.borderRadius = "6px";
+        pvCanvas.style.background = "#fff";
+        var ctx = pvCanvas.getContext("2d");
+        var task = page.render({ canvasContext: ctx, viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
+        pv.task = task;
+        task.promise.then(function () {
+          pvBody.classList.remove("loading");
+          if (ref.on) pvCanvas.classList.remove("off"); else pvCanvas.classList.add("off");
+          page.cleanup();
+        }).catch(function () { pvBody.classList.remove("loading"); page.cleanup(); });
+      }).catch(function () { pvBody.classList.remove("loading"); });
+    }
+
+    function refreshPvMoveIfNeeded() {
+      // 只在文件数量变化后刷新下拉，避免每次翻页都重建
+      var count = items.length;
+      if (refreshPvMoveIfNeeded._n !== count) {
+        refreshPvMoveIfNeeded._n = count;
+        refreshPvMove();
+      }
+    }
+
+    function syncPageVisual(ref, it) {
+      var card = listEl.querySelector('.pdf-card[data-id="' + it.id + '"]');
+      if (card) {
+        var th = card.querySelector('.pdf-thumb[data-page="' + ref.id + '"]');
+        if (th) th.classList.toggle("off", !ref.on);
+      }
+      if (pvCanvas) pvCanvas.classList.toggle("off", !ref.on);
+      pvKeep.checked = ref.on;
+      updateRowInfo(it);
+    }
+
+    function togglePvKeep() {
+      if (!pv) return;
+      var ref = pv.item.pages[pv.index];
+      if (!ref) return;
+      ref.on = !ref.on;
+      syncPageVisual(ref, pv.item);
+      updatePvMeta();
+    }
+
     /* ---------- 装订 ---------- */
     function merge() {
       if (merging) return;
       if (!items.length) { msg(m, "先加几个 PDF 进来", "bad"); return; }
       if (!lib) { msg(m, "❌ 装订组件没加载出来，刷新页面再试", "bad"); return; }
-      var plan = [];
+      // 按文件顺序收集保留下来的页；页面可能被拖到别的文件里，所以要按它自己的源文件取
+      var order = [];
       items.forEach(function (it) {
-        var keep = [];
-        for (var i = 0; i < it.pages.length; i++) if (it.pages[i]) keep.push(i);
-        if (keep.length) plan.push({ name: it.name, bytes: it.bytes, keep: keep });
+        it.pages.forEach(function (ref) { if (ref.on) order.push(ref); });
       });
-      if (!plan.length) { msg(m, "每一页都被撕掉了，没有可以装订的内容", "bad"); return; }
+      if (!order.length) { msg(m, "每一页都被撕掉了，没有可以装订的内容", "bad"); return; }
+
+      var groups = [], byId = {};
+      order.forEach(function (ref) {
+        var file = ref.file || items[0];
+        var g = byId[file.id];
+        if (!g) { g = byId[file.id] = { file: file, srcs: [], pages: null, at: 0 }; groups.push(g); }
+        g.srcs.push(ref.src);
+      });
 
       merging = true;
       mergeBtn.disabled = true;
@@ -847,15 +1106,23 @@
       var merged = null;
       var chain = lib.PDFDocument.create().then(function (doc) { merged = doc; });
       var done = 0;
-      plan.forEach(function (p) {
+      groups.forEach(function (g) {
         chain = chain.then(function () {
-          return lib.PDFDocument.load(p.bytes.slice(0)).then(function (src) {
-            return merged.copyPages(src, p.keep).then(function (pages) {
-              pages.forEach(function (pg) { merged.addPage(pg); });
+          return lib.PDFDocument.load(g.file.bytes.slice(0)).then(function (src) {
+            return merged.copyPages(src, g.srcs).then(function (pages) {
+              g.pages = pages;
               done++;
-              msg(m, "正在装订…… " + done + "/" + plan.length + " 个文件", "hint");
+              msg(m, "正在读第 " + done + "/" + groups.length + " 个文件", "hint");
             });
           });
+        });
+      });
+      chain = chain.then(function () {
+        order.forEach(function (ref) {
+          var g = byId[(ref.file || items[0]).id];
+          if (!g || !g.pages) return;
+          var pg = g.pages[g.at++];
+          if (pg) merged.addPage(pg);
         });
       });
       chain.then(function () { return merged.save(); }).then(function (bytes) {
@@ -867,7 +1134,7 @@
         outEl.style.display = "block";
         outEl.textContent = [
           "装订完成：" + name,
-          "来源：" + plan.length + " 个文件",
+          "来源：" + groups.length + " 个文件",
           "页数：" + merged.getPageCount() + " 页",
           "大小：" + human(blob.size)
         ].join("\n");
@@ -911,19 +1178,56 @@
         this.value = "";
       });
     }
-    var pick = $("pdf-pick");
-    if (pick) pick.addEventListener("click", function (e) {
-      e.preventDefault(); e.stopPropagation();
-      if (fileInput) fileInput.click();
-    });
     if (mergeBtn) mergeBtn.addEventListener("click", merge);
     if (clearBtn) clearBtn.addEventListener("click", function () {
+      closePv();
       items.forEach(function (it) { try { it.doc.destroy(); } catch (e) {} });
       items = [];
       if (dl) { dl.style.display = "none"; dl.removeAttribute("href"); }
       if (outEl) outEl.style.display = "none";
       render(); updateSummary();
       msg(m, "清空了，全部在浏览器的内存里，关掉页面就没了", "hint");
+    });
+
+    if (pvClose) pvClose.addEventListener("click", closePv);
+    if (pvScrim) pvScrim.addEventListener("click", closePv);
+    if (pvPrev) pvPrev.addEventListener("click", function () { stepPv(-1); });
+    if (pvNext) pvNext.addEventListener("click", function () { stepPv(1); });
+    if (pvKeep) pvKeep.addEventListener("change", function () {
+      if (!pv) return;
+      var ref = pv.item.pages[pv.index];
+      if (!ref) return;
+      ref.on = pvKeep.checked;
+      syncPageVisual(ref, pv.item);
+      updatePvMeta();
+    });
+    if (pvMove) pvMove.addEventListener("change", function () {
+      if (!pv || !pvMove.value) return;
+      var target = findItem(+pvMove.value);
+      var ref = pv.item.pages[pv.index];
+      if (!target || !ref) { pvMove.value = ""; return; }
+      var owner = pv.item, idx = pv.index;
+      movePageTo(ref, target, -1, owner);
+      pv = { item: target, index: Math.max(0, target.pages.length - 1), task: null };
+      refreshPvMove();
+      drawPv();
+      pvMove.value = "";
+      if (idx >= 0 && owner.pages.length === 0) closePv();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!pv) return;
+      if (e.key === "Escape") { e.preventDefault(); closePv(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); stepPv(-1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); stepPv(1); }
+      else if (e.key === " " || e.key === "Spacebar") { e.preventDefault(); togglePvKeep(); }
+    });
+
+    var rt = null;
+    window.addEventListener("resize", function () {
+      if (!pv) return;
+      clearTimeout(rt);
+      rt = setTimeout(function () { drawPv(); }, 160);
     });
 
     render();
