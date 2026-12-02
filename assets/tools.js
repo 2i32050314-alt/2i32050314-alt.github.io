@@ -550,6 +550,381 @@
     copyBtn($("hash-copy"), function () { return res.textContent; });
   };
 
+  /* ---------------- 12. PDF订书机 ---------------- */
+  TOOLS.pdf = function () {
+    var pdfjs = window.pdfjsLib;
+    var lib = window.PDFLib;
+    var fileInput = $("pdf-file"), drop = $("pdf-drop"), listEl = $("pdf-list"),
+        sumEl = $("pdf-sum"), outEl = $("pdf-out"), m = $("pdf-msg"),
+        nameInput = $("pdf-name"), mergeBtn = $("pdf-merge"), clearBtn = $("pdf-clear"), dl = $("pdf-dl");
+
+    var items = [];
+    var seq = 0;
+    var merging = false;
+    var dragging = null;
+
+    if (pdfjs && pdfjs.GlobalWorkerOptions && !pdfjs.GlobalWorkerOptions.workerSrc) {
+      pdfjs.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdfjs/pdf.worker.min.js";
+    }
+
+    function human(b) {
+      return b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(2) + " MB";
+    }
+    function keptCount(it) {
+      var n = 0;
+      for (var i = 0; i < it.pages.length; i++) if (it.pages[i]) n++;
+      return n;
+    }
+    function pageInfo(it) {
+      var k = keptCount(it);
+      var s = "共 " + it.doc.numPages + " 页";
+      if (k !== it.doc.numPages) s += "，保留 " + k + " 页";
+      return s + "　·　" + human(it.size);
+    }
+    function updateSummary() {
+      if (!items.length) { sumEl.textContent = "还没有文件"; return; }
+      var pages = 0, keep = 0, size = 0;
+      items.forEach(function (it) { pages += it.doc.numPages; keep += keptCount(it); size += it.size; });
+      sumEl.textContent = items.length + " 个文件　·　共 " + pages + " 页　·　保留 " + keep + " 页　·　" + human(size);
+    }
+    function updateRowInfo(it) {
+      var row = listEl.querySelector('.pdf-item[data-id="' + it.id + '"]');
+      if (row) {
+        var span = row.querySelector(".pdf-meta span");
+        if (span) span.textContent = pageInfo(it);
+      }
+      updateSummary();
+    }
+
+    /* ---------- 读入文件 ---------- */
+    function addFiles(files) {
+      var arr = [].slice.call(files || []);
+      if (!arr.length) return;
+      if (!pdfjs) { msg(m, "❌ 预览组件没加载出来，刷新页面再试", "bad"); return; }
+      var chain = Promise.resolve();
+      arr.forEach(function (f) {
+        chain = chain.then(function () { return addOne(f); });
+      });
+      chain.then(updateSummary);
+    }
+
+    function addOne(f) {
+      return new Promise(function (resolve) {
+        if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") {
+          msg(m, "⚠️ 「" + f.name + "」不是 PDF，跳过了", "bad");
+          resolve(); return;
+        }
+        var fr = new FileReader();
+        fr.onload = function () {
+          var bytes = new Uint8Array(fr.result);
+          // pdf.js 会接管传进去的 buffer，所以预览用复印件，原件留给装订
+          pdfjs.getDocument({ data: bytes.slice(0) }).promise.then(function (doc) {
+            var pages = [];
+            for (var i = 0; i < doc.numPages; i++) pages.push(true);
+            items.push({ id: ++seq, name: f.name, size: f.size, bytes: bytes, doc: doc, pages: pages, pagesEl: null, rendered: false });
+            render(); updateSummary();
+            msg(m, "✅ 加入「" + f.name + "」，共 " + doc.numPages + " 页", "ok");
+            resolve();
+          }).catch(function (e) {
+            var name = String((e && e.name) || e || "");
+            if (/Password/i.test(name)) msg(m, "❌ 「" + f.name + "」设了打开密码，先解除密码再加进来", "bad");
+            else msg(m, "❌ 「" + f.name + "」读不出来（可能是损坏或非标准 PDF）", "bad");
+            resolve();
+          });
+        };
+        fr.onerror = function () { msg(m, "❌ 读取「" + f.name + "」失败", "bad"); resolve(); };
+        fr.readAsArrayBuffer(f);
+      });
+    }
+
+    /* ---------- 列表 ---------- */
+    function render() {
+      listEl.innerHTML = "";
+      if (!items.length) {
+        var d = document.createElement("div");
+        d.className = "pdf-empty";
+        d.textContent = "列表是空的。把 PDF 拖到上面的框里，或者点「选择文件」。";
+        listEl.appendChild(d);
+        return;
+      }
+      items.forEach(function (it, i) {
+        var row = document.createElement("div");
+        row.className = "pdf-item";
+        row.draggable = true;
+        row.setAttribute("data-id", it.id);
+
+        var grip = document.createElement("span");
+        grip.className = "pdf-grip";
+        grip.title = "按住拖动可以排顺序";
+        grip.textContent = "⠿";
+
+        var idx = document.createElement("span");
+        idx.className = "pdf-idx";
+        idx.textContent = i + 1;
+
+        var meta = document.createElement("div");
+        meta.className = "pdf-meta";
+        var b = document.createElement("b"); b.textContent = it.name;
+        var sp = document.createElement("span"); sp.textContent = pageInfo(it);
+        meta.appendChild(b); meta.appendChild(sp);
+
+        var acts = document.createElement("div");
+        acts.className = "pdf-acts";
+        acts.appendChild(pdfBtn(it.pagesEl && it.pagesEl.parentNode ? "收起" : "预览并撕页", "pages"));
+        acts.appendChild(pdfBtn("↑", "up"));
+        acts.appendChild(pdfBtn("↓", "down"));
+        acts.appendChild(pdfBtn("移除", "del"));
+
+        row.appendChild(grip); row.appendChild(idx); row.appendChild(meta); row.appendChild(acts);
+
+        if (it.pagesEl && it.pagesEl.parentNode) row.appendChild(it.pagesEl);
+
+        row.addEventListener("dragstart", function (e) {
+          dragging = it;
+          row.classList.add("dragging");
+          try { e.dataTransfer.setData("text/plain", String(it.id)); e.dataTransfer.effectAllowed = "move"; } catch (err) {}
+        });
+        row.addEventListener("dragend", function () {
+          row.classList.remove("dragging");
+          dragging = null;
+          var kids = listEl.children;
+          for (var k = 0; k < kids.length; k++) kids[k].classList.remove("over");
+        });
+        row.addEventListener("dragover", function (e) {
+          if (!dragging || dragging === it) return;
+          e.preventDefault();
+          try { e.dataTransfer.dropEffect = "move"; } catch (err) {}
+          row.classList.add("over");
+        });
+        row.addEventListener("dragleave", function () { row.classList.remove("over"); });
+        row.addEventListener("drop", function (e) {
+          e.preventDefault(); e.stopPropagation();
+          row.classList.remove("over");
+          if (!dragging || dragging === it) return;
+          var from = items.indexOf(dragging), to = items.indexOf(it);
+          if (from < 0 || to < 0) return;
+          items.splice(from, 1);
+          items.splice(to, 0, dragging);
+          render(); updateSummary();
+        });
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function pdfBtn(text, act) {
+      var btn = document.createElement("button");
+      btn.className = "ghost sm";
+      btn.type = "button";
+      btn.textContent = text;
+      btn.setAttribute("data-act", act);
+      btn.addEventListener("click", function () {
+        var row = btn.closest ? btn.closest(".pdf-item") : null;
+        var id = row ? +row.getAttribute("data-id") : 0;
+        var it = null;
+        for (var i = 0; i < items.length; i++) if (items[i].id === id) it = items[i];
+        if (!it) return;
+        if (act === "pages") togglePages(it, row);
+        else if (act === "del") removeItem(it);
+        else moveItem(it, act === "up" ? -1 : 1);
+      });
+      return btn;
+    }
+
+    function moveItem(it, dir) {
+      var i = items.indexOf(it), j = i + dir;
+      if (i < 0 || j < 0 || j >= items.length) return;
+      items.splice(i, 1);
+      items.splice(j, 0, it);
+      render(); updateSummary();
+    }
+
+    function removeItem(it) {
+      var i = items.indexOf(it);
+      if (i >= 0) items.splice(i, 1);
+      try { if (it.doc) it.doc.destroy(); } catch (e) {}
+      render(); updateSummary();
+      msg(m, "已移除「" + it.name + "」", "hint");
+    }
+
+    /* ---------- 页面预览与撕页 ---------- */
+    function togglePages(it, row) {
+      var btn = row ? row.querySelector('[data-act="pages"]') : null;
+      if (it.pagesEl && it.pagesEl.parentNode) {
+        it.pagesEl.parentNode.removeChild(it.pagesEl);
+        if (btn) btn.textContent = "预览并撕页";
+        return;
+      }
+      if (!it.pagesEl) it.pagesEl = buildPages(it);
+      if (row) row.appendChild(it.pagesEl);
+      if (btn) btn.textContent = "收起";
+      if (!it.rendered) renderThumbs(it);
+    }
+
+    function buildPages(it) {
+      var box = document.createElement("div");
+      box.className = "pdf-pages";
+      var bar = document.createElement("div");
+      bar.style.cssText = "grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap";
+      var all = document.createElement("button");
+      all.className = "ghost sm"; all.type = "button"; all.textContent = "全部保留";
+      var none = document.createElement("button");
+      none.className = "ghost sm"; none.type = "button"; none.textContent = "全部撕掉";
+      var tip = document.createElement("span");
+      tip.className = "hint"; tip.style.margin = "0"; tip.textContent = "点一下某一页，就是撕掉／恢复";
+      all.addEventListener("click", function () {
+        it.pages = it.pages.map(function () { return true; });
+        refreshThumbs(it); updateRowInfo(it);
+      });
+      none.addEventListener("click", function () {
+        it.pages = it.pages.map(function () { return false; });
+        refreshThumbs(it); updateRowInfo(it);
+      });
+      bar.appendChild(all); bar.appendChild(none); bar.appendChild(tip);
+      box.appendChild(bar);
+      return box;
+    }
+
+    function refreshThumbs(it) {
+      if (!it.pagesEl) return;
+      var thumbs = it.pagesEl.querySelectorAll(".pdf-thumb");
+      for (var i = 0; i < thumbs.length; i++) {
+        if (i < it.pages.length && !it.pages[i]) thumbs[i].classList.add("off");
+        else thumbs[i].classList.remove("off");
+      }
+    }
+
+    function renderThumbs(it) {
+      it.rendered = true;
+      var n = 1;
+      function next() {
+        if (n > it.doc.numPages || !it.pagesEl) return;
+        var num = n++;
+        it.doc.getPage(num).then(function (page) {
+          var base = page.getViewport({ scale: 1 });
+          var vp = page.getViewport({ scale: 168 / base.width });
+          var thumb = document.createElement("button");
+          thumb.type = "button";
+          thumb.className = "pdf-thumb";
+          thumb.title = "第 " + num + " 页";
+          var cv = document.createElement("canvas");
+          cv.width = Math.max(1, Math.floor(vp.width));
+          cv.height = Math.max(1, Math.floor(vp.height));
+          var tag = document.createElement("i");
+          tag.textContent = num;
+          thumb.appendChild(cv);
+          thumb.appendChild(tag);
+          thumb.addEventListener("click", function () {
+            it.pages[num - 1] = !it.pages[num - 1];
+            thumb.classList.toggle("off", !it.pages[num - 1]);
+            updateRowInfo(it);
+          });
+          it.pagesEl.appendChild(thumb);
+          if (!it.pages[num - 1]) thumb.classList.add("off");
+          page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise
+            .then(function () { page.cleanup(); next(); })
+            .catch(function () { next(); });
+        }).catch(function () { next(); });
+      }
+      next();
+    }
+
+    /* ---------- 装订 ---------- */
+    function merge() {
+      if (merging) return;
+      if (!items.length) { msg(m, "先加几个 PDF 进来", "bad"); return; }
+      if (!lib) { msg(m, "❌ 装订组件没加载出来，刷新页面再试", "bad"); return; }
+      var plan = [];
+      items.forEach(function (it) {
+        var keep = [];
+        for (var i = 0; i < it.pages.length; i++) if (it.pages[i]) keep.push(i);
+        if (keep.length) plan.push({ name: it.name, bytes: it.bytes, keep: keep });
+      });
+      if (!plan.length) { msg(m, "每一页都被撕掉了，没有可以装订的内容", "bad"); return; }
+
+      merging = true;
+      mergeBtn.disabled = true;
+      msg(m, "正在装订……", "hint");
+      var merged = null;
+      var chain = lib.PDFDocument.create().then(function (doc) { merged = doc; });
+      var done = 0;
+      plan.forEach(function (p) {
+        chain = chain.then(function () {
+          return lib.PDFDocument.load(p.bytes.slice(0)).then(function (src) {
+            return merged.copyPages(src, p.keep).then(function (pages) {
+              pages.forEach(function (pg) { merged.addPage(pg); });
+              done++;
+              msg(m, "正在装订…… " + done + "/" + plan.length + " 个文件", "hint");
+            });
+          });
+        });
+      });
+      chain.then(function () { return merged.save(); }).then(function (bytes) {
+        var name = (nameInput.value || "订书机-合并.pdf").trim() || "订书机-合并.pdf";
+        if (!/\.pdf$/i.test(name)) name += ".pdf";
+        var blob = new Blob([bytes], { type: "application/pdf" });
+        var url = URL.createObjectURL(blob);
+        dl.href = url; dl.download = name; dl.style.display = "inline-block";
+        outEl.style.display = "block";
+        outEl.textContent = [
+          "装订完成：" + name,
+          "来源：" + plan.length + " 个文件",
+          "页数：" + merged.getPageCount() + " 页",
+          "大小：" + human(blob.size)
+        ].join("\n");
+        msg(m, "✅ 装订好了，浏览器一般会自动下载；没反应就点右边的「下载结果」", "ok");
+        merging = false; mergeBtn.disabled = false;
+        try {
+          var a = document.createElement("a");
+          a.href = url; a.download = name;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        } catch (e) {}
+      }).catch(function (e) {
+        var s = String((e && e.message) || e || "");
+        if (/encrypt/i.test(s)) msg(m, "❌ 有 PDF 加了密码或权限限制，pdf-lib 打不开。先用阅读器另存一份无密码版本", "bad");
+        else msg(m, "❌ 装订失败：" + s, "bad");
+        merging = false; mergeBtn.disabled = false;
+      });
+    }
+
+    /* ---------- 事件绑定 ---------- */
+    if (drop) {
+      drop.addEventListener("click", function () { if (fileInput) fileInput.click(); });
+      ["dragenter", "dragover"].forEach(function (ev) {
+        drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("hover"); });
+      });
+      drop.addEventListener("dragleave", function () { drop.classList.remove("hover"); });
+      drop.addEventListener("drop", function (e) {
+        e.preventDefault();
+        drop.classList.remove("hover");
+        addFiles(e.dataTransfer && e.dataTransfer.files);
+      });
+    }
+    if (fileInput) {
+      fileInput.addEventListener("change", function () {
+        addFiles(this.files);
+        this.value = "";
+      });
+    }
+    var pick = $("pdf-pick");
+    if (pick) pick.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (fileInput) fileInput.click();
+    });
+    if (mergeBtn) mergeBtn.addEventListener("click", merge);
+    if (clearBtn) clearBtn.addEventListener("click", function () {
+      items.forEach(function (it) { try { it.doc.destroy(); } catch (e) {} });
+      items = [];
+      if (dl) { dl.style.display = "none"; dl.removeAttribute("href"); }
+      if (outEl) outEl.style.display = "none";
+      render(); updateSummary();
+      msg(m, "清空了，全部在浏览器的内存里，关掉页面就没了", "hint");
+    });
+
+    render();
+    updateSummary();
+  };
+
   /* ---------------- 引导 ---------------- */
   document.addEventListener("DOMContentLoaded", function () {
     var slug = document.body.getAttribute("data-tool");
