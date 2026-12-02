@@ -1162,7 +1162,7 @@
         o.textContent = it.name;
         pvMove.appendChild(o);
       });
-      pvMove.parentNode.style.display = any ? "" : "none";
+      pvMove.style.display = any ? "" : "none";
       pvMove.value = "";
     }
 
