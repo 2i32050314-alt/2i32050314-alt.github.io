@@ -59,8 +59,8 @@ p{margin:10px 0}
 .tool-card{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
 .tool-card:hover{text-decoration:none;border-color:#c9d6f5;box-shadow:0 6px 18px rgba(26,110,245,.09);transform:translateY(-1px)}
 .tool-card b{display:block;font-size:15.5px;margin-bottom:3px}
+.tool-card b em{font-style:normal;font-size:15px;font-weight:400;margin-right:6px}
 .tool-card span{color:var(--ink3);font-size:13.5px;line-height:1.6;display:block}
-.tool-card em{font-style:normal;font-size:20px;display:block;margin-bottom:6px}
 
 /* ---------- 工具面板 ---------- */
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:16px 0}
