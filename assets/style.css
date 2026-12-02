@@ -178,7 +178,8 @@ pre.out{
 #pdf-msg:empty{display:none}
 
 /* 侧边大窗预览 */
-.pdf-preview{position:fixed;inset:0;z-index:120;display:none}
+.pdf-preview{position:fixed;top:0;left:0;right:0;height:100vh;z-index:120;display:none}
+@supports (height:100dvh){.pdf-preview{height:100dvh}}
 .pdf-preview.on{display:block}
 .pdf-pv-scrim{position:absolute;inset:0;background:rgba(16,20,30,.42)}
 .pdf-pv-panel{position:absolute;top:0;right:0;bottom:0;width:min(640px,78vw);max-width:100%;background:#f2f4f8;border-left:1px solid #dfe3ec;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(16,20,30,.14);animation:pvIn .18s ease-out}
@@ -194,10 +195,12 @@ pre.out{
 .pdf-pv-nav:disabled{opacity:.32;cursor:default}
 .pdf-pv-nav.prev{left:8px}
 .pdf-pv-nav.next{right:8px}
-.pdf-pv-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;background:#fff;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.pdf-pv-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
 .pdf-pv-act{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font-size:13px;line-height:1.25;color:var(--ink2);cursor:pointer;font-family:inherit}
 .pdf-pv-act:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}
 .pdf-pv-act:disabled{opacity:.34;cursor:default}
+.pdf-pv-act.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.pdf-pv-act.primary:hover:not(:disabled){background:var(--brand-d);border-color:var(--brand-d);color:#fff}
 .pdf-pv-act.restore{background:#fdecea;border-color:#f0c3bd;color:#b3261e}
 .pdf-pv-act.restore:hover{border-color:#d93025;color:#b3261e}
 .pdf-pv-keys{margin-left:auto;font-size:12.5px;color:var(--ink3);white-space:nowrap}
@@ -214,8 +217,9 @@ body.pv-open{overflow:hidden}
   .pdf-pv-panel{width:100%}
   .pdf-pv-body{padding:12px 44px}
   .pdf-pv-nav{width:30px;height:46px;font-size:18px}
-  .pdf-pv-foot{padding:8px 12px;gap:8px}
+  .pdf-pv-foot{padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px}
   .pdf-pv-act{padding:6px 9px;font-size:12.5px}
+  #pdf-pv-tear{padding:8px 12px;font-size:13px}
   .pdf-pv-foot select{font-size:12.5px;padding:6px 8px}
   .pdf-thumb{width:72px}
   .pdf-card-head{padding:9px 10px;gap:7px}

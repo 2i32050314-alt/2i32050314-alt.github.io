@@ -1095,9 +1095,20 @@
     }
 
     /* ---------- 侧边大窗预览 ---------- */
+    /* 手机浏览器地址栏会吃掉视口高度，按可见区域给面板定高，底部那排按钮才不会被挤出屏幕 */
+    function fitPvHeight() {
+      if (!pvEl) return;
+      var vv = window.visualViewport;
+      var h = (vv && vv.height) ? vv.height : window.innerHeight;
+      var top = (vv && vv.offsetTop) ? vv.offsetTop : 0;
+      pvEl.style.height = Math.round(h) + "px";
+      pvEl.style.top = Math.round(top) + "px";
+    }
+
     function openPv(it, index) {
       if (!pvEl) return;
       pv = { item: it, index: index, task: null };
+      fitPvHeight();
       pvEl.classList.add("on");
       pvEl.setAttribute("aria-hidden", "false");
       document.body.classList.add("pv-open");
@@ -1108,7 +1119,7 @@
     function closePv() {
       if (pv && pv.task) { try { pv.task.cancel(); } catch (e) {} }
       pv = null;
-      if (pvEl) { pvEl.classList.remove("on"); pvEl.setAttribute("aria-hidden", "true"); }
+      if (pvEl) { pvEl.classList.remove("on"); pvEl.setAttribute("aria-hidden", "true"); pvEl.style.height = ""; pvEl.style.top = ""; }
       document.body.classList.remove("pv-open");
     }
 
@@ -1213,6 +1224,7 @@
       if (!pvTear) return;
       pvTear.textContent = on ? "撕掉这一页" : "恢复这一页";
       pvTear.classList.toggle("restore", !on);
+      pvTear.classList.toggle("primary", on);
     }
 
     /* 同一文件里把这一页往前/往后挪一位 */
@@ -1378,8 +1390,11 @@
     window.addEventListener("resize", function () {
       if (!pv) return;
       clearTimeout(rt);
-      rt = setTimeout(function () { drawPv(); }, 160);
+      rt = setTimeout(function () { fitPvHeight(); drawPv(); }, 160);
     });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", function () { if (pv) { fitPvHeight(); drawPv(); } });
+    }
 
     render();
     updateSummary();
