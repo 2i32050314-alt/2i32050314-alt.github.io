@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>图片转拼豆图纸 - 顺手工具箱</title>
 <meta name="description" content="一张图变成带色号的拼豆图纸，按 5mm 网格 1:1 打印 不用登录、不上传服务器，浏览器里直接算完">
-<link rel="stylesheet" href="/assets/style.css?v=62be804d">
+<link rel="stylesheet" href="/assets/style.css?v=36cee73a">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3918355072665171" crossorigin="anonymous"></script>
 
 <script src="/assets/pindou-palettes.js"></script>
@@ -42,7 +42,7 @@
       <button class="ghost sm" data-cols="29" type="button">29 列 · 一块板</button>
       <button class="ghost sm" data-cols="58" type="button">58 列 · 四块板</button>
     </div>
-    <label class="f">每色最少颗数</label>
+    <label class="f" id="pd-min-lbl">每色最少颗数</label>
     <select id="pd-min">
       <option value="0">不限，颜色尽量还原</option>
       <option value="3">至少 3 颗</option>
@@ -50,6 +50,20 @@
       <option value="10">至少 10 颗，最好买豆</option>
     </select>
     <label class="pd-check"><input type="checkbox" id="pd-trim" checked> 自动抠掉背景、裁到主体</label>
+    <label class="f">出图方式</label>
+    <div class="pd-seg" id="pd-draw">
+      <button type="button" data-draw="color" class="on">彩色还原</button>
+      <button type="button" data-draw="line">线稿（单色）</button>
+    </div>
+    <div id="pd-line-box" style="display:none">
+      <label class="f">线条多少</label>
+      <select id="pd-linet">
+        <option value="auto" selected>自动（推荐）</option>
+        <option value="100">少：只留最明显的边</option>
+        <option value="50">多：淡的边也算线</option>
+      </select>
+      <p class="hint" style="margin:4px 0 0">线稿只用一种颜色的豆：有轮廓穿过的格子放豆，其余留空。适合简笔画、icon、文字图。</p>
+    </div>
     <button id="pd-run" class="pd-run" type="button">生成图纸</button>
     <p class="hint" id="pd-msg"></p>
   </div>
@@ -83,6 +97,7 @@
 <li>拖一张图进去，或者点那个框选图。</li>
 <li>选色板。有 291 色就选 291；只有一盒 48 色就选 48 色套装，图纸不会给你买不到的颜色。</li>
 <li>拖「图纸宽度」。29 列正好是一块标准方板（29×29，成品约 14.5 cm）；58 列是四块板拼起来。列数越多细节越多，但豆子也多、摆起来越久。</li>
+<li>「出图方式」有两种：<strong>彩色还原</strong>（默认）还原颜色；<strong>线稿（单色）</strong>只用一种豆画轮廓，其余留空——简笔画、icon、文字图用这个最像。线稿模式下会自动忽略「每色最少颗数」和抠背景设的两个选项。</li>
 <li>「每色最少颗数」默认 5 颗。照片里那些只用一两颗的过渡色最坑——买一整包豆只为了两颗。调到 10 颗，颜色会少一些，图纸会更「好买」。</li>
 <li>点「生成图纸」。上面出预览，中间是用量，下面是色号清单。</li>
 <li>「下载打印用 PDF」拿到可以打印的图纸；「下载预览图」拿到一张 PNG，发手机上看；「导出用量清单」拿到 CSV，直接拿去算要买多少包。</li>
@@ -98,7 +113,8 @@
 <h2>几个实际的坑</h2>
 <ul>
 <li><strong>照片不如插画</strong>。人像和风景照能做，但 29 列的格子里塞不下细节，出来常常是一团糊。扁平插画、logo、像素图、表情包效果最好——本来就色块分明。</li>
-<li><strong>带细字的海报基本做不了</strong>。海报、公众号长图、界面截图里的字通常只有一两个像素宽，落到 29 列或 58 列的格子里连一格都占不满，出来就是一片断断续续的白点。这类图想勉强看一下，把宽度拉到 100 列；真要摆出来，还是换一张本来就是色块的图。</li>
+<li><strong>带细字的海报基本做不了</strong>。海报、公众号长图、界面截图里的字通常只有一两个像素宽，落到 29 列或 58 列的格子里连一格都占不满，出来就是一片断断续续的白点。这类图想要个形状，就切到「线稿（单色）」——它只看轮廓不看颜色，断掉的笔画能连起来；再不然把宽度拉到 100 列。</li>
+<li><strong>线稿模式不是「变黑白」</strong>。它算的是每一格的边缘强度（相邻像素的明暗落差），所以纯色大块在里面会变成一串轮廓线、中间是空的。要实心色块就别用它。</li>
 <li><strong>别开抖动</strong>。有些转换工具默认给你加噪点抖动，看上去颜色更细腻，实际上把颜色数翻了近一倍、孤立豆翻了三倍多。这里没有抖动，是故意不做。</li>
 <li><strong>自动抠背景只管「有干净底」的图</strong>。程序先看四边是不是一整片同色（白底 logo、纯色底插画），是才动手抠；满版海报、照片、深色 UI 截图这种边上一圈本来就是画面的，它不抠，也不会裁。抠完还会试着把主体外的空格留空（只有轮廓特别干净的图才这么做）。</li>
 <li><strong>大图会慢一点</strong>。四千万像素的原图，浏览器要先缩到长边 1400 再算，还是会顿一两秒。先自己压一下更省事。</li>
@@ -137,6 +153,6 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/tools.js?v=62be804d"></script>
+<script src="/assets/tools.js?v=36cee73a"></script>
 </body>
 </html>

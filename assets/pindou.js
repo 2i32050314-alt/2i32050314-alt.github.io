@@ -123,7 +123,7 @@
   }
 
   /* ---------------- 主流程 ---------------- */
-  var S = { img: null, cols: 29, palette: "mard-221", minCount: 5, trim: true, res: null };
+  var S = { img: null, cols: 29, palette: "mard-221", minCount: 5, trim: true, draw: "color", lineT: "auto", res: null };
 
   var el = {};
   function grab() {
@@ -270,8 +270,163 @@
     return mask;
   }
 
+  /* 线稿模式（独立管线）：
+     不做抠背景、不做逐格平均——那两步都是为「彩色还原」服务的，用在文字/线稿上
+     只会把细线糊成背景色。这里直接在像素层面判：
+
+     判的是「轮廓」而不是「暗」：每格算格内最大梯度（Sobel 幅度），梯度大的格子说明
+     有边缘穿过去。这样不论白底黑线、黑底白线、彩色底深色线，都只是「边缘」，
+     不用猜到底该反相还是不该。亮度阈值只在手填时才用来当补充判据。
+
+     1. 每格算最大梯度 + 平均亮度
+     2. 阈值：手填梯度值；auto 则对梯度做 Otsu（取平台中点）+ 兜底下限
+     3. 3×3 去孤点、补洞，跑 2 轮
+     线色：浅底取色板最暗一色，深底取最亮一色。
+  */
+  function computeLine(px, w, h, pal, cols, nw, nh, lineT) {
+    var rows = Math.max(1, Math.round(cols * h / w));
+    rows = Math.min(rows, 240);
+    var ncell = cols * rows;
+
+    // 线色 = 色板里最暗的一色（深底图则是最亮的一色）
+    var dk = 0, lt = 0, dL = 1e9, lL = -1e9, pi;
+    for (pi = 0; pi < pal.length; pi++) {
+      var pr = pal[pi].rgb, pl = 0.299 * pr[0] + 0.587 * pr[1] + 0.114 * pr[2];
+      if (pl < dL) { dL = pl; dk = pi; }
+      if (pl > lL) { lL = pl; lt = pi; }
+    }
+
+    // 亮度缓存（梯度要跨格取邻居）
+    var lum = new Float32Array(w * h);
+    for (var q2 = 0; q2 < w * h; q2++) {
+      var q4 = q2 * 4;
+      lum[q2] = px[q4 + 3] < 128 ? -1 : 0.299 * px[q4] + 0.587 * px[q4 + 1] + 0.114 * px[q4 + 2];
+    }
+
+    var cGrad = new Float64Array(ncell), cLum = new Float64Array(ncell);
+    var colX = new Int32Array(cols + 1), rowY = new Int32Array(rows + 1);
+    for (var k = 0; k <= cols; k++) colX[k] = Math.round(k * w / cols);
+    for (k = 0; k <= rows; k++) rowY[k] = Math.round(k * h / rows);
+
+    for (var cy = 0; cy < rows; cy++) {
+      var sy = Math.max(1, rowY[cy]), ey = Math.min(h - 1, rowY[cy + 1]); if (ey <= sy) ey = sy + 1;
+      for (var cxx = 0; cxx < cols; cxx++) {
+        var sx = Math.max(1, colX[cxx]), ex = Math.min(w - 1, colX[cxx + 1]); if (ex <= sx) ex = sx + 1;
+        var ci = cy * cols + cxx, gmax = 0, lsum = 0, ln = 0;
+        for (var y = sy; y < ey; y++) {
+          var off = y * w;
+          for (var x = sx; x < ex; x++) {
+            var c0 = off + x, v = lum[c0];
+            if (v < 0) continue;
+            lsum += v; ln++;
+            var l1 = lum[c0 - 1], l2 = lum[c0 + 1], l3 = lum[c0 - w], l4 = lum[c0 + w];
+            if (l1 < 0 || l2 < 0 || l3 < 0 || l4 < 0) continue;
+            var gx = l2 - l1, gy = l4 - l3;
+            var gm = Math.sqrt(gx * gx + gy * gy);
+            if (gm > gmax) gmax = gm;
+          }
+        }
+        cGrad[ci] = gmax;
+        cLum[ci] = ln ? lsum / ln : -1;
+      }
+    }
+
+    // 线色：永远是色板里最深的一色。
+    // 以前按底色亮暗自动反相（深底图用亮色），结果深底海报被画成「白豆」，
+    // 白纸上一片空白——预览和打印都是白底，亮色线等于没有。
+    var lineI = dk;
+    var gsum = 0, gn = 0;
+    for (var gi = 0; gi < ncell; gi++) if (cLum[gi] >= 0) { gsum += cLum[gi]; gn++; }
+    var gmean = gn ? gsum / gn : 128;
+    var inverted = gmean < 110;
+
+    // 阈值：手填就是梯度阈值；auto 用 Otsu（平台中点），并兜一个下限防噪点
+    var thr;
+    if (lineT === "auto") {
+      var hist = new Int32Array(256), nAll = 0, i;
+      for (i = 0; i < ncell; i++) { if (cLum[i] < 0) continue; hist[Math.min(255, Math.round(cGrad[i]))]++; nAll++; }
+      var w0 = 0, s0 = 0, w1 = nAll, s1 = 0;
+      for (i = 0; i < 256; i++) s1 += i * hist[i];
+      var bestV = -1e18, lo = -1, hi = -1;
+      for (i = 0; i < 256; i++) {
+        w0 += hist[i]; s0 += i * hist[i]; w1 -= hist[i]; s1 -= i * hist[i];
+        if (!w0 || !w1) continue;
+        var m0 = s0 / w0, m1 = s1 / w1;
+        var bv = w0 * w1 * (m0 - m1) * (m0 - m1);
+        if (bv > bestV + 1e-9) { bestV = bv; lo = hi = i; }
+        else if (bv > bestV - 1e-9) hi = i;
+      }
+      thr = lo >= 0 ? (lo + hi) / 2 : 60;
+      if (thr < 40) thr = 40;      // 兜底：低于 40 的梯度多半是压缩噪点
+    } else thr = +lineT;
+    if (!(thr >= 0 && thr <= 255)) thr = 60;
+
+    // 判定：格内最大梯度越过阈值 → 有轮廓穿过这格
+    var grid = new Int32Array(ncell).fill(-1);
+    for (var ci2 = 0; ci2 < ncell; ci2++) {
+      if (cLum[ci2] < 0) continue;
+      if (cGrad[ci2] >= thr) grid[ci2] = lineI;
+    }
+
+    // 去孤立点 + 补洞
+    for (var pass = 0; pass < 2; pass++) {
+      var next = Int32Array.from(grid);
+      for (var yy = 0; yy < rows; yy++) {
+        for (var xx = 0; xx < cols; xx++) {
+          var ii = yy * cols + xx, nb = 0;
+          for (var dy = -1; dy <= 1; dy++) {
+            for (var dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              var nyy = yy + dy, nxx = xx + dx;
+              if (nyy < 0 || nyy >= rows || nxx < 0 || nxx >= cols) continue;
+              if (grid[nyy * cols + nxx] >= 0) nb++;
+            }
+          }
+          if (grid[ii] >= 0 && nb <= 1) next[ii] = -1;
+          else if (grid[ii] < 0 && nb >= 7 && cLum[ii] >= 0) next[ii] = lineI;
+        }
+      }
+      grid = next;
+    }
+
+    // 统计
+    var total2 = 0, nn = new Int32Array(pal.length), iso2 = 0, edge2 = 0;
+    for (var t2 = 0; t2 < ncell; t2++) if (grid[t2] >= 0) { nn[grid[t2]]++; total2++; }
+    var colorsUsed2 = 0;
+    for (var m2 = 0; m2 < nn.length; m2++) if (nn[m2] > 0) colorsUsed2++;
+    for (var y3 = 0; y3 < rows; y3++) {
+      for (var x3 = 0; x3 < cols; x3++) {
+        var cur3 = grid[y3 * cols + x3];
+        if (cur3 < 0) continue;
+        var same3 = 0;
+        if (x3 > 0 && grid[y3 * cols + x3 - 1] === cur3) same3++;
+        if (x3 < cols - 1 && grid[y3 * cols + x3 + 1] === cur3) same3++;
+        if (y3 > 0 && grid[(y3 - 1) * cols + x3] === cur3) same3++;
+        if (y3 < rows - 1 && grid[(y3 + 1) * cols + x3] === cur3) same3++;
+        if (same3 === 0) iso2++;
+        if (same3 <= 1) edge2++;
+      }
+    }
+    var list2 = [];
+    for (var t3 = 0; t3 < nn.length; t3++) if (nn[t3] > 0) list2.push({ p: pal[t3], n: nn[t3] });
+    list2.sort(function (a, b) { return b.n - a.n; });
+
+    return {
+      cols: cols, rows: rows, grid: grid, pal: pal, list: list2, total: total2,
+      cells: ncell, colors: colorsUsed2, iso: iso2, edge: edge2,
+      boardsX: Math.ceil(cols / board), boardsY: Math.ceil(rows / board),
+      widthMm: cols * beadMm, heightMm: rows * beadMm,
+      nine: list2.length,
+      draw: "line", lineT: lineT, lineThr: thr, lineInv: false,
+      lineUsed: total2,
+      empty: ncell - total2,
+      srcW: nw, srcH: nh
+    };
+  }
+
   function compute() {
     var img = S.img, cols = S.cols, pal = buildPalette(S.palette);
+    var draw = S.draw || "color", lineT = S.lineT || "auto", lineUsed = 0;
     if (!img) { say("先选一张图片", "bad"); return null; }
     if (!pal) { say("色板没加载上，刷新一下页面", "bad"); return null; }
 
@@ -283,6 +438,9 @@
     cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = "high";
     cx.drawImage(img, 0, 0, w, h);
     var px = cx.getImageData(0, 0, w, h).data;
+
+    // 线稿模式走另一条路：不做抠背景、不做逐格平均，直接在像素上判「这格有没有线」。
+    if (draw === "line") return computeLine(px, w, h, pal, cols, nw, nh, lineT);
 
     // 2. 看看这是不是「有干净背景」的图（白底 logo、扁平插画），再决定要不要抠。
     //    以前是无条件抠，碰上满版海报/照片会把主体一起吃掉，或者反过来留下整块底色。
@@ -540,7 +698,6 @@
     for (var g2 = 0; g2 < grid.length; g2++) if (grid[g2] >= 0) { nn[grid[g2]]++; total++; }
     var colorsUsed = 0, iso = 0, edge = 0;
     for (var m = 0; m < nn.length; m++) if (nn[m] > 0) colorsUsed++;
-    // 孤立豆：上下左右没有同色邻居，熨烫时容易歪
     for (var y2 = 0; y2 < rows; y2++) {
       for (var x2 = 0; x2 < cols; x2++) {
         var cur = grid[y2 * cols + x2];
@@ -570,6 +727,8 @@
       boardsX: boardsX, boardsY: boardsY,
       widthMm: cols * beadMm, heightMm: rows * beadMm,
       nine: nine,
+      draw: draw, lineT: lineT,
+      lineUsed: lineUsed,
       empty: cells - total,
       srcW: nw, srcH: nh
     };
@@ -631,7 +790,7 @@
     if (!r) return;
     function set(id, v) { if (el[id]) el[id].textContent = v; }
     set("pd-s-beads", r.total.toLocaleString());
-    set("pd-s-colors", r.colors);
+    set("pd-s-colors", r.draw === "line" ? r.colors + (r.colors > 0 ? "（线稿）" : "") : r.colors);
     set("pd-s-size", (r.widthMm / 10).toFixed(1) + " × " + (r.heightMm / 10).toFixed(1) + " cm");
     set("pd-s-boards", r.boardsX + " × " + r.boardsY + " 块");
     set("pd-s-iso", r.iso + " 颗（" + (r.iso / Math.max(1, r.total) * 100).toFixed(1) + "%）");
@@ -914,6 +1073,26 @@
     el["pd-pal"].addEventListener("change", function () { S.palette = this.value; });
     el["pd-min"].addEventListener("change", function () { S.minCount = +this.value; });
     el["pd-trim"].addEventListener("change", function () { S.trim = this.checked; });
+
+    // 出图方式：彩色 / 线稿
+    // 线稿模式不走抠背景那条路，把「自动抠掉背景」隐掉，免得以为它有用
+    var lineBox = document.getElementById("pd-line-box");
+    var trimLabel = el["pd-trim"] ? el["pd-trim"].closest("label") : null;
+    function syncDraw() {
+      var isLine = S.draw === "line";
+      document.querySelectorAll("[data-draw]").forEach(function (o) {
+        o.classList.toggle("on", o.getAttribute("data-draw") === S.draw);
+      });
+      if (lineBox) lineBox.style.display = isLine ? "" : "none";
+      if (trimLabel) trimLabel.style.display = isLine ? "none" : "";
+      var minPair = [document.getElementById("pd-min-lbl"), el["pd-min"]];
+      for (var mi = 0; mi < minPair.length; mi++) if (minPair[mi]) minPair[mi].style.display = isLine ? "none" : "";
+    }
+    document.querySelectorAll("[data-draw]").forEach(function (b) {
+      b.addEventListener("click", function () { S.draw = b.getAttribute("data-draw"); syncDraw(); });
+    });
+    syncDraw();
+    if (el["pd-linet"]) el["pd-linet"].addEventListener("change", function () { S.lineT = this.value; });
 
     el["pd-run"].addEventListener("click", function () {
       if (!S.img) { say("先选一张图片", "bad"); return; }

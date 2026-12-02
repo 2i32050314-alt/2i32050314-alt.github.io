@@ -291,6 +291,11 @@ body.pv-open{overflow:hidden}
 .pd-quick button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .pd-check{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink2);margin:14px 0 0;cursor:pointer}
 .pd-check input{margin:0}
+.pd-seg{display:flex;gap:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 10px;background:#fff}
+.pd-seg button{flex:1;border:0;background:none;padding:9px 6px;font-size:13.5px;color:var(--ink2);cursor:pointer;font-family:inherit;border-radius:0}
+.pd-seg button + button{border-left:1.5px solid var(--line)}
+.pd-seg button.on{background:var(--brand);color:#fff}
+.pd-seg button:hover:not(.on){background:#f2f6fd}
 .pd-run{width:100%;margin-top:12px;padding:11px 16px;font-size:15px}
 .pd-canvas-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto;max-height:64vh;display:flex;justify-content:center;align-items:flex-start}
 #pd-canvas{display:block;image-rendering:pixelated;border-radius:2px}
